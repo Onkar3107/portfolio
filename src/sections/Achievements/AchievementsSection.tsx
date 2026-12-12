@@ -7,28 +7,28 @@ export const AchievementsSection: React.FC = () => {
   return (
     <section
       id="achievements"
-      className="max-w-7xl mx-auto px-4 sm:px-6 py-14 border-t border-[#1A1F26]"
+      className="max-w-7xl mx-auto px-4 sm:px-6 py-14 border-t border-[#1A2338]"
     >
       <SectionHeader index="05" slug="achievements" title="Achievements" />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {ACHIEVEMENTS.map((item) => (
           <div
             key={item.id}
-            className="rounded-lg border border-[#252B32] bg-[#12161B]/90 p-5 space-y-2 hover:border-[#323A44] transition-colors"
+            className="rounded-lg border border-[#1F2940] bg-[#101626]/90 p-5 space-y-2 hover:border-[#323A44] transition-colors"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#54E6CC] uppercase">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7AA2F7] uppercase">
                 <Award className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{item.category}</span>
               </span>
               {item.year && (
-                <span className="font-mono text-xs text-[#7F8A99]">{item.year}</span>
+                <span className="font-mono text-xs text-[#7E8CAD]">{item.year}</span>
               )}
             </div>
 
-            <h3 className="text-base font-bold text-[#ECEFF4]">{item.title}</h3>
-            <p className="font-mono text-xs text-[#98A2B3]">{item.event}</p>
+            <h3 className="text-base font-bold text-[#E6EDF7]">{item.title}</h3>
+            <p className="font-mono text-xs text-[#9AA7C7]">{item.event}</p>
           </div>
         ))}
       </div>

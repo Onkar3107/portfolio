@@ -255,14 +255,8 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return;
       }
 
-      if (section === 'home') {
-        navigate('/#home', { replace: false });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        navigate(`/#${section}`, { replace: false });
-        const el = document.getElementById(section);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }
+      navigate(`/#${section}`, { replace: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [interfaceMode, location.pathname, navigate],
   );

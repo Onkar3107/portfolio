@@ -7,7 +7,7 @@ import { cwdToDisplay } from '../../terminal/virtualFs';
 import { TerminalOutput } from './TerminalOutput';
 
 interface TerminalWindowProps {
-  variant?: 'embedded' | 'fullscreen' | 'compact';
+  variant?: 'embedded' | 'fullscreen' | 'compact' | 'tiled';
 }
 
 export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embedded' }) => {
@@ -100,7 +100,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
 
   const containerClasses = isFullscreen
     ? 'fixed inset-3 sm:inset-6 z-50 flex flex-col rounded-lg border border-[#2D3540] bg-[#101419]/98 shadow-2xl'
-    : 'flex flex-col rounded-lg border border-[#252B32] bg-[#12161B] shadow-[0_20px_50px_rgba(0,0,0,0.55)]';
+    : 'flex flex-col rounded-lg border border-[#1F2940] bg-[#101626] shadow-[0_20px_50px_rgba(0,0,0,0.55)]';
 
   return (
     <section
@@ -109,7 +109,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
       onClick={focusInput}
     >
       {/* Window Chrome */}
-      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#252B32] bg-[#151A20] rounded-t-lg select-none">
+      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#1F2940] bg-[#131B2E] rounded-t-lg select-none">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -151,8 +151,8 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
           />
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11.5px] font-mono text-[#7F8A99] truncate">
-          <TerminalIcon className="w-3.5 h-3.5 text-[#54E6CC] shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-1.5 text-[11.5px] font-mono text-[#7E8CAD] truncate">
+          <TerminalIcon className="w-3.5 h-3.5 text-[#7AA2F7] shrink-0" aria-hidden="true" />
           <span className="truncate">
             {PROFILE.terminalHost} — zsh ({promptPath})
           </span>
@@ -168,7 +168,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
             }}
             aria-label="Clear terminal output"
             title="Clear terminal (Ctrl+L)"
-            className="p-1 rounded text-[#7F8A99] hover:text-[#ECEFF4] hover:bg-[#1E242C] transition cursor-pointer"
+            className="p-1 rounded text-[#7E8CAD] hover:text-[#E6EDF7] hover:bg-[#1E242C] transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -184,7 +184,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
             }}
             aria-label={isFullscreen ? 'Shrink terminal' : 'Expand terminal'}
             title={isFullscreen ? 'Restore' : 'Expand'}
-            className="p-1 rounded text-[#7F8A99] hover:text-[#ECEFF4] hover:bg-[#1E242C] transition cursor-pointer"
+            className="p-1 rounded text-[#7E8CAD] hover:text-[#E6EDF7] hover:bg-[#1E242C] transition cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
@@ -197,7 +197,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
                 setInterfaceMode('hybrid');
               }}
               aria-label="Exit expanded terminal"
-              className="p-1 rounded text-[#7F8A99] hover:text-[#ECEFF4] hover:bg-[#1E242C] transition cursor-pointer"
+              className="p-1 rounded text-[#7E8CAD] hover:text-[#E6EDF7] hover:bg-[#1E242C] transition cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -212,19 +212,21 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
           className={`custom-scrollbar overflow-y-auto px-4 py-3.5 space-y-2.5 font-mono cursor-text rounded-b-lg ${
             isFullscreen
               ? 'flex-1'
-              : variant === 'compact'
-                ? 'h-72'
-                : 'h-[340px] sm:h-[370px]'
+              : variant === 'tiled'
+                ? 'h-[360px] lg:h-[calc(100vh-145px)] lg:min-h-[420px] lg:max-h-[680px]'
+                : variant === 'compact'
+                  ? 'h-72'
+                  : 'h-[340px] sm:h-[370px]'
           }`}
         >
           {/* Executed Entries */}
           {terminalEntries.map((entry) => (
             <div key={entry.id} className="space-y-1">
               <div className="flex items-center gap-2 text-[12.5px]">
-                <span className="text-[#54E6CC] font-semibold">
+                <span className="text-[#7AA2F7] font-semibold">
                   {entry.cwd === '/' ? '~' : `~${entry.cwd}`} $
                 </span>
-                <span className="text-[#ECEFF4]">{entry.command}</span>
+                <span className="text-[#E6EDF7]">{entry.command}</span>
               </div>
               <div className="pl-2">
                 <TerminalOutput
@@ -242,16 +244,16 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
           {/* Auto-typing Prompt OR Live Interactive Inline Prompt */}
           {typingCommand !== null ? (
             <div className="flex items-center gap-2 text-[12.5px]">
-              <span className="text-[#54E6CC] font-semibold shrink-0">{promptPath} $</span>
-              <span className="text-[#ECEFF4]">{typingCommand}</span>
+              <span className="text-[#7AA2F7] font-semibold shrink-0">{promptPath} $</span>
+              <span className="text-[#E6EDF7]">{typingCommand}</span>
               <span
                 aria-hidden="true"
-                className="terminal-cursor inline-block w-2 h-4 bg-[#54E6CC]/85"
+                className="terminal-cursor inline-block w-2 h-4 bg-[#7AA2F7]/85"
               />
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex items-center gap-2">
-              <span className="font-mono text-[12.5px] text-[#54E6CC] font-semibold shrink-0">
+              <span className="font-mono text-[12.5px] text-[#7AA2F7] font-semibold shrink-0">
                 {promptPath} $
               </span>
               <div className="relative flex-1 flex items-center">
@@ -270,12 +272,12 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
                   autoCapitalize="none"
                   autoComplete="off"
                   autoCorrect="off"
-                  className="w-full bg-transparent font-mono text-[12.5px] text-[#ECEFF4] focus:outline-none caret-[#54E6CC]"
+                  className="w-full bg-transparent font-mono text-[12.5px] text-[#E6EDF7] focus:outline-none caret-[#7AA2F7]"
                 />
                 {!input && (
                   <span
                     aria-hidden="true"
-                    className="terminal-cursor pointer-events-none absolute left-0 inline-block w-2 h-4 bg-[#54E6CC]/80"
+                    className="terminal-cursor pointer-events-none absolute left-0 inline-block w-2 h-4 bg-[#7AA2F7]/80"
                   />
                 )}
               </div>
@@ -299,7 +301,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
                     setTabSuggestions([]);
                     window.setTimeout(() => inputRef.current?.focus(), 0);
                   }}
-                  className="px-1.5 py-0.5 rounded bg-[#1B2129] text-[#54E6CC] border border-[#2B333D] hover:border-[#54E6CC]/50 cursor-pointer"
+                  className="px-1.5 py-0.5 rounded bg-[#1B2129] text-[#7AA2F7] border border-[#273452] hover:border-[#7AA2F7]/50 cursor-pointer"
                 >
                   {s}
                 </button>

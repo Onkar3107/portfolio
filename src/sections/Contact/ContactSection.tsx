@@ -65,7 +65,7 @@ export const ContactSection: React.FC = () => {
   return (
     <section
       id="contact"
-      className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[#1A1F26]"
+      className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[#1A2338]"
     >
       <SectionHeader
         index="06"
@@ -77,18 +77,18 @@ export const ContactSection: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Direct Channels */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-lg border border-[#252B32] bg-[#12161B] p-6 space-y-4">
-            <h3 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+          <div className="rounded-lg border border-[#1F2940] bg-[#101626] p-6 space-y-4">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
               Direct Channels
             </h3>
 
             <div className="space-y-3">
-              <div className="rounded border border-[#252B32] bg-[#0D1014] p-3 flex items-center justify-between gap-2">
+              <div className="rounded border border-[#1F2940] bg-[#0B1020] p-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="font-mono text-[11px] text-[#7F8A99] block">Email</span>
+                  <span className="font-mono text-[11px] text-[#7E8CAD] block">Email</span>
                   <a
                     href={`mailto:${PROFILE.contact.email}`}
-                    className="font-mono text-sm text-[#ECEFF4] hover:text-[#54E6CC] truncate block"
+                    className="font-mono text-sm text-[#E6EDF7] hover:text-[#7AA2F7] truncate block"
                   >
                     {PROFILE.contact.email}
                   </a>
@@ -97,11 +97,11 @@ export const ContactSection: React.FC = () => {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#252B32] bg-[#161B22] font-mono text-xs text-[#98A2B3] hover:text-[#54E6CC] cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#1F2940] bg-[#151D33] font-mono text-xs text-[#9AA7C7] hover:text-[#7AA2F7] cursor-pointer shrink-0"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#54E6CC]" />
+                      <Check className="w-3.5 h-3.5 text-[#7AA2F7]" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -117,43 +117,43 @@ export const ContactSection: React.FC = () => {
                 href={PROFILE.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded border border-[#252B32] bg-[#0D1014] p-3 flex items-center justify-between gap-2 hover:border-[#54E6CC]/45 transition"
+                className="rounded border border-[#1F2940] bg-[#0B1020] p-3 flex items-center justify-between gap-2 hover:border-[#7AA2F7]/45 transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Github className="w-4 h-4 text-[#54E6CC] shrink-0" aria-hidden="true" />
+                  <Github className="w-4 h-4 text-[#7AA2F7] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <span className="font-mono text-[11px] text-[#7F8A99] block">GitHub</span>
-                    <span className="font-mono text-sm text-[#ECEFF4] truncate block">
+                    <span className="font-mono text-[11px] text-[#7E8CAD] block">GitHub</span>
+                    <span className="font-mono text-sm text-[#E6EDF7] truncate block">
                       {PROFILE.contact.githubHandle}
                     </span>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#7F8A99] shrink-0" aria-hidden="true" />
+                <ExternalLink className="w-4 h-4 text-[#7E8CAD] shrink-0" aria-hidden="true" />
               </a>
 
               <a
                 href={PROFILE.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded border border-[#252B32] bg-[#0D1014] p-3 flex items-center justify-between gap-2 hover:border-[#54E6CC]/45 transition"
+                className="rounded border border-[#1F2940] bg-[#0B1020] p-3 flex items-center justify-between gap-2 hover:border-[#7AA2F7]/45 transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Linkedin className="w-4 h-4 text-[#54E6CC] shrink-0" aria-hidden="true" />
+                  <Linkedin className="w-4 h-4 text-[#7AA2F7] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <span className="font-mono text-[11px] text-[#7F8A99] block">LinkedIn</span>
-                    <span className="font-mono text-sm text-[#ECEFF4] truncate block">
+                    <span className="font-mono text-[11px] text-[#7E8CAD] block">LinkedIn</span>
+                    <span className="font-mono text-sm text-[#E6EDF7] truncate block">
                       {PROFILE.contact.linkedinHandle}
                     </span>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#7F8A99] shrink-0" aria-hidden="true" />
+                <ExternalLink className="w-4 h-4 text-[#7E8CAD] shrink-0" aria-hidden="true" />
               </a>
             </div>
 
             <button
               type="button"
               onClick={triggerResumeDownload}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-[#54E6CC] text-[#0B0D0F] font-mono text-xs font-semibold hover:brightness-105 transition cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-[#7AA2F7] text-[#0A0E1A] font-mono text-xs font-semibold hover:brightness-105 transition cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>Download Resume</span>
@@ -162,13 +162,13 @@ export const ContactSection: React.FC = () => {
         </div>
 
         {/* Validated Email Draft Composer */}
-        <div className="lg:col-span-7 rounded-lg border border-[#252B32] bg-[#12161B] p-6">
+        <div className="lg:col-span-7 rounded-lg border border-[#1F2940] bg-[#101626] p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
               <Mail className="w-4 h-4" aria-hidden="true" />
               <span>Compose Email Draft</span>
             </div>
-            <span className="font-mono text-[11px] text-[#7F8A99]">client-side mailto handoff</span>
+            <span className="font-mono text-[11px] text-[#7E8CAD]">client-side mailto handoff</span>
           </div>
 
           <form onSubmit={handleComposeSubmit} noValidate className="space-y-4">
@@ -187,7 +187,7 @@ export const ContactSection: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="contact-name" className="block font-mono text-xs text-[#98A2B3]">
+                <label htmlFor="contact-name" className="block font-mono text-xs text-[#9AA7C7]">
                   Name
                 </label>
                 <input
@@ -197,11 +197,11 @@ export const ContactSection: React.FC = () => {
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder="Recruiter or Engineer name"
-                  className="w-full rounded border border-[#252B32] bg-[#0D1014] px-3 py-2 text-sm text-[#ECEFF4] placeholder:text-[#5B6472] focus:border-[#54E6CC] focus:outline-none"
+                  className="w-full rounded border border-[#1F2940] bg-[#0B1020] px-3 py-2 text-sm text-[#E6EDF7] placeholder:text-[#5B6472] focus:border-[#7AA2F7] focus:outline-none"
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="contact-email" className="block font-mono text-xs text-[#98A2B3]">
+                <label htmlFor="contact-email" className="block font-mono text-xs text-[#9AA7C7]">
                   Email
                 </label>
                 <input
@@ -211,13 +211,13 @@ export const ContactSection: React.FC = () => {
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded border border-[#252B32] bg-[#0D1014] px-3 py-2 text-sm text-[#ECEFF4] placeholder:text-[#5B6472] focus:border-[#54E6CC] focus:outline-none"
+                  className="w-full rounded border border-[#1F2940] bg-[#0B1020] px-3 py-2 text-sm text-[#E6EDF7] placeholder:text-[#5B6472] focus:border-[#7AA2F7] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="contact-message" className="block font-mono text-xs text-[#98A2B3]">
+              <label htmlFor="contact-message" className="block font-mono text-xs text-[#9AA7C7]">
                 Message
               </label>
               <textarea
@@ -227,7 +227,7 @@ export const ContactSection: React.FC = () => {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Role details, project context, or interview availability..."
-                className="w-full rounded border border-[#252B32] bg-[#0D1014] px-3 py-2 text-sm text-[#ECEFF4] placeholder:text-[#5B6472] focus:border-[#54E6CC] focus:outline-none resize-y"
+                className="w-full rounded border border-[#1F2940] bg-[#0B1020] px-3 py-2 text-sm text-[#E6EDF7] placeholder:text-[#5B6472] focus:border-[#7AA2F7] focus:outline-none resize-y"
               />
             </div>
 
@@ -237,14 +237,14 @@ export const ContactSection: React.FC = () => {
               </p>
             )}
             {handoffNote && (
-              <p role="status" className="font-mono text-xs text-[#54E6CC]">
+              <p role="status" className="font-mono text-xs text-[#7AA2F7]">
                 {handoffNote}
               </p>
             )}
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#54E6CC]/50 bg-[#171D24] text-[#54E6CC] font-mono text-xs font-medium hover:bg-[#54E6CC]/15 transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#7AA2F7]/50 bg-[#171D24] text-[#7AA2F7] font-mono text-xs font-medium hover:bg-[#7AA2F7]/15 transition cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Open in Email Client</span>

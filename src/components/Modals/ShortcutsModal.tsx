@@ -26,11 +26,11 @@ export const ShortcutsModal: React.FC = () => {
       onClick={() => setShortcutsHelpOpen(false)}
     >
       <div
-        className="w-full max-w-md rounded-lg border border-[#2F3742] bg-[#12161B] p-5 space-y-4 shadow-2xl"
+        className="w-full max-w-md rounded-lg border border-[#2B3959] bg-[#101626] p-5 space-y-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#252B32] pb-2.5">
-          <div className="inline-flex items-center gap-2 font-mono text-xs text-[#54E6CC] uppercase tracking-wider">
+        <div className="flex items-center justify-between border-b border-[#1F2940] pb-2.5">
+          <div className="inline-flex items-center gap-2 font-mono text-xs text-[#7AA2F7] uppercase tracking-wider">
             <Keyboard className="w-4 h-4" aria-hidden="true" />
             <span>Workspace Shortcuts</span>
           </div>
@@ -38,7 +38,7 @@ export const ShortcutsModal: React.FC = () => {
             type="button"
             onClick={() => setShortcutsHelpOpen(false)}
             aria-label="Close shortcuts dialog"
-            className="p-1 rounded text-[#7F8A99] hover:text-[#ECEFF4] cursor-pointer"
+            className="p-1 rounded text-[#7E8CAD] hover:text-[#E6EDF7] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -47,8 +47,8 @@ export const ShortcutsModal: React.FC = () => {
         <ul className="space-y-2.5 text-xs">
           {SHORTCUTS.map((s) => (
             <li key={s.keys} className="flex items-center justify-between gap-3">
-              <span className="text-[#B8C0CC]">{s.desc}</span>
-              <kbd className="font-mono px-2 py-0.5 rounded border border-[#252B32] bg-[#0B0D0F] text-[#54E6CC] shrink-0">
+              <span className="text-[#B4C0DB]">{s.desc}</span>
+              <kbd className="font-mono px-2 py-0.5 rounded border border-[#1F2940] bg-[#0A0E1A] text-[#7AA2F7] shrink-0">
                 {s.keys}
               </kbd>
             </li>

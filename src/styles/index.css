@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #0b0d0f;
-  --bg-panel: #12161b;
-  --bg-elevated: #171c22;
-  --border-subtle: #252b32;
-  --border-strong: #323a44;
-  --accent-mint: #54e6cc;
-  --accent-mint-dim: rgba(84, 230, 204, 0.14);
-  --text-primary: #eceff4;
-  --text-secondary: #98a2b3;
-  --text-muted: #6c7685;
-  --danger: #f87171;
-  --warning: #fbbf24;
+  --bg-primary: #0a0e1a;
+  --bg-panel: #101626;
+  --bg-elevated: #151d33;
+  --border-subtle: #1f2940;
+  --border-strong: #2d3b5c;
+  --accent-primary: #7aa2f7;
+  --accent-secondary: #bb9af7;
+  --text-primary: #e6edf7;
+  --text-secondary: #9aa7c7;
+  --text-muted: #6c7999;
+  --danger: #f7768e;
+  --warning: #e0af68;
 }
 
 @layer base {
@@ -38,39 +38,28 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-mint);
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
 }
 
-/* Subtle architectural grid background matching the Hyprland/Linux desktop reference */
-.bg-desktop-grid {
-  background-color: #0b0d0f;
-  background-image:
-    radial-gradient(circle at 82% 16%, rgba(84, 230, 204, 0.06), transparent 34%),
-    radial-gradient(circle at 12% 72%, rgba(212, 165, 92, 0.05), transparent 36%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-}
-
-/* Restrained custom scrollbars for terminal and inspector panes */
+/* Custom scrollbars for tiling panes and terminal */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #0d1014;
+  background: #0a0e1a;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #2b323b;
+  background: #25314d;
   border-radius: 4px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #3d4754;
+  background: #364770;
 }
 
 @keyframes cursor-blink {
