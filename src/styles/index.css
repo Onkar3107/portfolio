@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #0b0d0f;
+  --bg-panel: #12161b;
+  --bg-elevated: #171c22;
+  --border-subtle: #252b32;
+  --border-strong: #323a44;
+  --accent-mint: #54e6cc;
+  --accent-mint-dim: rgba(84, 230, 204, 0.14);
+  --text-primary: #eceff4;
+  --text-secondary: #98a2b3;
+  --text-muted: #6c7685;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-mint);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle architectural grid background matching the Hyprland/Linux desktop reference */
+.bg-desktop-grid {
+  background-color: #0b0d0f;
+  background-image:
+    radial-gradient(circle at 82% 16%, rgba(84, 230, 204, 0.06), transparent 34%),
+    radial-gradient(circle at 12% 72%, rgba(212, 165, 92, 0.05), transparent 36%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Restrained custom scrollbars for terminal and inspector panes */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #0d1014;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #2b323b;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3d4754;
+}
+
+@keyframes cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.terminal-cursor {
+  animation: cursor-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .terminal-cursor {
+    animation: none;
+    opacity: 1;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
+}
