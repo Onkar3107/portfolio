@@ -38,9 +38,16 @@ describe('Linux-native command execution & virtual FS', () => {
       true,
     );
 
+    const helpRes = executeTerminalCommand('help', { cwd: '/', history: [] });
+    expect(helpRes?.blocks[0]).toMatchObject({ type: 'pre' });
+    if (helpRes?.blocks[0].type === 'pre') {
+      expect(helpRes.blocks[0].text).toContain('Usage:');
+      expect(helpRes.blocks[0].text).toContain('File & Directory Builtins:');
+    }
+
     const treeRes = executeTerminalCommand('tree projects', { cwd: '/', history: [] });
-    expect(treeRes?.blocks[0]).toMatchObject({ type: 'text' });
-    if (treeRes?.blocks[0].type === 'text') {
+    expect(treeRes?.blocks[0]).toMatchObject({ type: 'pre' });
+    if (treeRes?.blocks[0].type === 'pre') {
       expect(treeRes.blocks[0].text).toContain('videotube.md');
     }
 

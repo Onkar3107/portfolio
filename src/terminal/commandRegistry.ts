@@ -100,15 +100,39 @@ export const COMMANDS: CommandDefinition[] = [
     handler: () => ({
       blocks: [
         {
-          type: 'table',
-          title: 'Linux Shell Commands',
-          headers: ['Command', 'Description'],
-          rows: COMMANDS.map((cmd) => [cmd.usage, cmd.summary]),
-        },
-        {
-          type: 'text',
-          tone: 'muted',
-          text: 'Tip: "cat" reads inside the terminal without leaving the shell; use "xdg-open <target>" to open UI views.',
+          type: 'pre',
+          text: [
+            'onkar-zsh 1.0 (x86_64-pc-linux-gnu)',
+            'Usage: <command> [options] [args]',
+            '',
+            'File & Directory Builtins:',
+            '  ls [-la] [path]          list directory contents',
+            '  tree [path]              display directory hierarchy',
+            '  cd [dir]                 change working directory',
+            '  pwd                      print working directory',
+            '  cat <file>               print file contents inline',
+            '  head [-n N] <file>       print first N lines of a file',
+            '  grep [-i] <pat> [file]   search workspace files',
+            '  find [pattern]           find files by path',
+            '',
+            'System & Inspection:',
+            '  whoami                   print current user',
+            '  id                       print user and group IDs',
+            '  uname [-a]               print system info',
+            '  env                      print environment variables',
+            '  htop                     show projects & verified metrics',
+            '  which <cmd>              locate shell command',
+            '  man <cmd>                show manual entry for command',
+            '  history                  print session command history',
+            '  date / echo <text>       system date or stdout echo',
+            '  clear                    clear terminal screen',
+            '',
+            'UI & External Actions:',
+            '  xdg-open <target>        open case study, section, or link',
+            '  sudo hire onkar          jump to contact channels',
+            '',
+            'Run "man <command>" for details on any command.',
+          ].join('\n'),
         },
       ],
     }),
@@ -208,7 +232,7 @@ export const COMMANDS: CommandDefinition[] = [
       const header = cwdToDisplay(targetPath);
       const lines = [header, ...buildTreeLines(targetPath)];
       return {
-        blocks: [{ type: 'text', text: lines.join('\n') }],
+        blocks: [{ type: 'pre', text: lines.join('\n') }],
       };
     },
   },

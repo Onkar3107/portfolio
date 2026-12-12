@@ -47,6 +47,16 @@ export const TerminalOutput: React.FC<TerminalOutputProps> = ({
             );
           }
 
+          case 'pre':
+            return (
+              <pre
+                key={idx}
+                className="overflow-x-auto whitespace-pre text-[12px] leading-[1.45] text-[#D6DCE5]"
+              >
+                {block.text}
+              </pre>
+            );
+
           case 'list':
             return (
               <div key={idx} className="space-y-1">
