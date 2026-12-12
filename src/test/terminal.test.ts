@@ -27,30 +27,33 @@ describe('Terminal parser', () => {
   });
 });
 
-describe('Terminal command execution & virtual FS', () => {
+describe('Linux-native command execution & virtual FS', () => {
   it('returns null for empty input', () => {
     expect(executeTerminalCommand('   ', { cwd: '/', history: [] })).toBeNull();
   });
 
-  it('executes identity and navigation commands with side effects', () => {
-    const aboutRes = executeTerminalCommand('about', { cwd: '/', history: [] });
-    expect(aboutRes?.sideEffect?.navigateSection).toBe('about');
+  it('supports ls -la, tree, find, grep, and head', () => {
+    const lsLong = executeTerminalCommand('ls -la', { cwd: '/', history: [] });
+    expect(lsLong?.blocks.some((b) => b.type === 'text' && b.text.includes('drwxr-xr-x'))).toBe(
+      true,
+    );
 
-    const cdProjects = executeTerminalCommand('cd projects', { cwd: '/', history: [] });
-    expect(cdProjects?.sideEffect?.setCwd).toBe('/projects');
+    const treeRes = executeTerminalCommand('tree projects', { cwd: '/', history: [] });
+    expect(treeRes?.blocks[0]).toMatchObject({ type: 'text' });
+    if (treeRes?.blocks[0].type === 'text') {
+      expect(treeRes.blocks[0].text).toContain('videotube.md');
+    }
 
-    const cdVideoTube = executeTerminalCommand('cd projects/videotube', {
-      cwd: '/',
-      history: [],
-    });
-    expect(cdVideoTube?.sideEffect?.setCwd).toBe('/projects/videotube');
-    expect(cdVideoTube?.sideEffect?.selectProject).toBe('videotube');
+    const grepRes = executeTerminalCommand('grep -i redis', { cwd: '/', history: [] });
+    expect(grepRes?.blocks.some((b) => b.type === 'text' && b.text.toLowerCase().includes('redis'))).toBe(
+      true,
+    );
 
-    const cdUp = executeTerminalCommand('cd ..', { cwd: '/projects/videotube', history: [] });
-    expect(cdUp?.sideEffect?.setCwd).toBe('/projects');
+    const headRes = executeTerminalCommand('head -n 2 about.md', { cwd: '/', history: [] });
+    expect(headRes?.blocks.length).toBe(2);
   });
 
-  it('reads markdown files with cat and handles missing or invalid paths', () => {
+  it('keeps cat inline in the terminal without redirecting or scrolling away', () => {
     const catOpenPulse = executeTerminalCommand('cat projects/openpulse.md', {
       cwd: '/',
       history: [],
@@ -58,13 +61,7 @@ describe('Terminal command execution & virtual FS', () => {
     expect(catOpenPulse?.blocks.some((b) => b.type === 'text' && b.text.includes('OpenPulse'))).toBe(
       true,
     );
-    expect(catOpenPulse?.sideEffect?.selectProject).toBe('openpulse');
-
-    const catArch = executeTerminalCommand('cat projects/architecture.md', {
-      cwd: '/',
-      history: [],
-    });
-    expect(catArch?.blocks.length).toBeGreaterThan(2);
+    expect(catOpenPulse?.sideEffect).toBeUndefined();
 
     const catMissing = executeTerminalCommand('cat nonexistent.md', { cwd: '/', history: [] });
     expect(catMissing?.blocks[0]).toMatchObject({ type: 'error' });
@@ -73,52 +70,76 @@ describe('Terminal command execution & virtual FS', () => {
     expect(catNoArg?.blocks[0]).toMatchObject({ type: 'error' });
   });
 
-  it('handles unknown commands with a suggestion', () => {
-    const res = executeTerminalCommand('abotu', { cwd: '/', history: [] });
-    expect(res?.blocks[0].type).toBe('error');
-    if (res?.blocks[0].type === 'error') {
-      expect(res.blocks[0].suggestion).toContain('about');
+  it('updates cwd with cd without redirecting, and opens UI via xdg-open', () => {
+    const cdVideoTube = executeTerminalCommand('cd projects/videotube', {
+      cwd: '/',
+      history: [],
+    });
+    expect(cdVideoTube?.sideEffect?.setCwd).toBe('/projects/videotube');
+    expect(cdVideoTube?.sideEffect?.navigateRoute).toBeUndefined();
+
+    const openFromCwd = executeTerminalCommand('xdg-open .', {
+      cwd: '/projects/videotube',
+      history: [],
+    });
+    expect(openFromCwd?.sideEffect?.selectProject).toBe('videotube');
+    expect(openFromCwd?.sideEffect?.navigateRoute).toBe('/projects/videotube');
+  });
+
+  it('supports system commands uname, id, env, htop, and sudo hire onkar', () => {
+    const unameRes = executeTerminalCommand('uname -a', { cwd: '/', history: [] });
+    expect(unameRes?.blocks[0]).toMatchObject({ type: 'text' });
+    if (unameRes?.blocks[0].type === 'text') {
+      expect(unameRes.blocks[0].text).toContain('Linux');
     }
+
+    const idRes = executeTerminalCommand('id', { cwd: '/', history: [] });
+    expect(idRes?.blocks[0]).toMatchObject({ type: 'text' });
+
+    const htopRes = executeTerminalCommand('htop', { cwd: '/', history: [] });
+    expect(htopRes?.blocks[0]).toMatchObject({ type: 'table' });
+
+    const sudoRes = executeTerminalCommand('sudo hire onkar', { cwd: '/', history: [] });
+    expect(sudoRes?.sideEffect?.navigateSection).toBe('contact');
   });
 
-  it('supports sudo hire onkar safely without claiming privilege escalation', () => {
-    const res = executeTerminalCommand('sudo hire onkar', { cwd: '/', history: [] });
-    expect(res?.sideEffect?.navigateSection).toBe('contact');
-    expect(res?.blocks[0].type).toBe('contact-action');
-  });
+  it('handles unknown commands with a suggestion or Linux hint', () => {
+    const typoRes = executeTerminalCommand('gpre', { cwd: '/', history: [] });
+    expect(typoRes?.blocks[0].type).toBe('error');
+    if (typoRes?.blocks[0].type === 'error') {
+      expect(typoRes.blocks[0].suggestion).toContain('grep');
+    }
 
-  it('supports open actions for github, linkedin, resume, email', () => {
-    expect(executeTerminalCommand('open resume', { cwd: '/', history: [] })?.sideEffect?.openResume).toBe(
-      true,
-    );
-    expect(
-      executeTerminalCommand('open github', { cwd: '/', history: [] })?.sideEffect?.openExternal,
-    ).toBe('https://github.com/Onkar3107');
+    const sectionHint = executeTerminalCommand('about', { cwd: '/', history: [] });
+    expect(sectionHint?.blocks[0].type).toBe('error');
+    if (sectionHint?.blocks[0].type === 'error') {
+      expect(sectionHint.blocks[0].suggestion).toContain('cat about.md');
+    }
   });
 });
 
 describe('Terminal autocomplete & history', () => {
   it('autocompletes command names and virtual paths', () => {
-    expect(autocompleteInput('achi', '/').completed).toBe('achievements ');
+    expect(autocompleteInput('whi', '/').completed).toBe('which ');
     expect(autocompleteInput('cat projects/vid', '/').completed).toBe('cat projects/videotube.md');
     expect(autocompleteInput('cd proj', '/').completed).toBe('cd projects');
   });
 
   it('navigates command history up and down preserving draft', () => {
     let state = createHistoryState();
-    state = pushHistory(state, 'about');
-    state = pushHistory(state, 'projects');
+    state = pushHistory(state, 'ls -la');
+    state = pushHistory(state, 'tree');
 
-    const up1 = navigateHistoryUp(state, 'sk');
-    expect(up1.value).toBe('projects');
+    const up1 = navigateHistoryUp(state, 'cat ');
+    expect(up1.value).toBe('tree');
 
     const up2 = navigateHistoryUp(up1.state, up1.value);
-    expect(up2.value).toBe('about');
+    expect(up2.value).toBe('ls -la');
 
     const down1 = navigateHistoryDown(up2.state, up2.value);
-    expect(down1.value).toBe('projects');
+    expect(down1.value).toBe('tree');
 
     const down2 = navigateHistoryDown(down1.state, down1.value);
-    expect(down2.value).toBe('sk');
+    expect(down2.value).toBe('cat ');
   });
 });

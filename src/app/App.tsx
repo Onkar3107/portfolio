@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { AmbientBackground } from '../components/Background/AmbientBackground';
 import { BootSequence } from '../components/BootSequence/BootSequence';
 import { CommandPalette } from '../components/CommandPalette/CommandPalette';
 import { FileExplorer } from '../components/FileExplorer/FileExplorer';
@@ -132,7 +133,8 @@ export const AppShell: React.FC = () => {
   const { interfaceMode } = usePortfolio();
 
   return (
-    <div className="min-h-screen bg-desktop-grid text-[#ECEFF4] flex flex-col">
+    <div className="relative min-h-screen bg-[#0B0D0F] text-[#ECEFF4] flex flex-col">
+      <AmbientBackground />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-[#54E6CC] focus:text-[#0B0D0F] font-mono text-xs font-semibold"
@@ -140,17 +142,19 @@ export const AppShell: React.FC = () => {
         Skip to content
       </a>
 
-      <Navbar />
+      <div className="relative z-10 flex-1 flex flex-col">
+        <Navbar />
 
-      <div id="main-content" className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/projects/:slug" element={<ProjectRoutePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <div id="main-content" className="flex-1">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/projects/:slug" element={<ProjectRoutePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+
+        <Footer />
       </div>
-
-      <Footer />
 
       {interfaceMode === 'terminal' && <TerminalWindow variant="fullscreen" />}
 

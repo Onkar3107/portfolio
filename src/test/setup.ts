@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-// Mock matchMedia and scrollIntoView for jsdom
+// Mock matchMedia, canvas getContext, and scrollIntoView for jsdom
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
@@ -15,5 +15,6 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+window.HTMLCanvasElement.prototype.getContext = (() => null) as typeof window.HTMLCanvasElement.prototype.getContext;
 window.HTMLElement.prototype.scrollIntoView = () => {};
 window.scrollTo = () => {};

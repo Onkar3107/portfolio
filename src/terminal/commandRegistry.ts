@@ -1,14 +1,26 @@
-import { ACHIEVEMENTS } from '../data/achievements';
-import { EXPERIENCE_ITEMS } from '../data/experience';
 import { PROFILE } from '../data/profile';
 import { PROJECTS, PROJECTS_BY_SLUG } from '../data/projects';
-import { SKILL_GROUPS } from '../data/skills';
-import type { ProjectSlug } from '../types/portfolio';
+import type { ProjectSlug, SectionId } from '../types/portfolio';
 import { parseCommandInput } from './parser';
 import type { CommandContext, CommandDefinition, CommandResult } from './types';
-import { cwdToPwd, getVirtualNode, resolveVirtualPath } from './virtualFs';
+import {
+  cwdToDisplay,
+  cwdToPwd,
+  getAllVirtualFiles,
+  getVirtualNode,
+  resolveVirtualPath,
+} from './virtualFs';
 
 const PROJECT_SLUGS: ProjectSlug[] = ['videotube', 'openpulse', 'voice-agent'];
+const SECTION_NAMES: SectionId[] = [
+  'home',
+  'about',
+  'skills',
+  'projects',
+  'experience',
+  'achievements',
+  'contact',
+];
 
 function completePath(
   partial: string,
@@ -59,290 +71,212 @@ function levenshtein(a: string, b: string): number {
   return dp[a.length][b.length];
 }
 
+function buildTreeLines(dirPath: string, prefix = ''): string[] {
+  const node = getVirtualNode(dirPath);
+  if (!node || node.kind !== 'dir') return [];
+
+  const lines: string[] = [];
+  node.children.forEach((child, index) => {
+    const isLast = index === node.children.length - 1;
+    const connector = isLast ? '└── ' : '├── ';
+    const full = dirPath === '/' ? `/${child}` : `${dirPath}/${child}`;
+    const childNode = getVirtualNode(full);
+    const label = childNode?.kind === 'dir' ? `${child}/` : child;
+    lines.push(`${prefix}${connector}${label}`);
+    if (childNode?.kind === 'dir') {
+      lines.push(...buildTreeLines(full, `${prefix}${isLast ? '    ' : '│   '}`));
+    }
+  });
+  return lines;
+}
+
 export const COMMANDS: CommandDefinition[] = [
   {
     name: 'help',
     aliases: ['?'],
     usage: 'help',
-    summary: 'List all available terminal commands',
+    summary: 'List Linux shell commands available in this workspace',
     category: 'identity',
     handler: () => ({
       blocks: [
         {
           type: 'table',
-          title: 'Available Commands',
+          title: 'Linux Shell Commands',
           headers: ['Command', 'Description'],
           rows: COMMANDS.map((cmd) => [cmd.usage, cmd.summary]),
         },
         {
           type: 'text',
           tone: 'muted',
-          text: 'Tip: Press Tab to autocomplete paths/commands, Up/Down for history, Ctrl+L to clear.',
+          text: 'Tip: "cat" reads inside the terminal without leaving the shell; use "xdg-open <target>" to open UI views.',
         },
       ],
-    }),
-  },
-  {
-    name: 'whoami',
-    usage: 'whoami',
-    summary: 'Display developer identity and current focus',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        { type: 'text', tone: 'accent', text: `${PROFILE.name} (${PROFILE.terminalHost})` },
-        { type: 'text', text: `${PROFILE.role} — ${PROFILE.education.institution}` },
-        { type: 'text', tone: 'muted', text: PROFILE.heroSummary },
-      ],
-    }),
-  },
-  {
-    name: 'about',
-    usage: 'about',
-    summary: 'Jump to About section and print profile overview',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        { type: 'text', tone: 'accent', text: '// about' },
-        ...PROFILE.aboutIntro.map((p) => ({ type: 'text' as const, text: p })),
-        {
-          type: 'list',
-          title: 'Engineering Focus',
-          items: PROFILE.engineeringFocus,
-        },
-      ],
-      sideEffect: { navigateSection: 'about', navigateRoute: '/#about' },
-    }),
-  },
-  {
-    name: 'skills',
-    usage: 'skills',
-    summary: 'Jump to Skills section and inspect categorized stack',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        {
-          type: 'table',
-          title: 'Technical Skills',
-          headers: ['Category', 'Technologies'],
-          rows: SKILL_GROUPS.map((g) => [g.label, g.items.join(', ')]),
-        },
-      ],
-      sideEffect: { navigateSection: 'skills', navigateRoute: '/#skills' },
-    }),
-  },
-  {
-    name: 'education',
-    usage: 'education',
-    summary: 'Print university, degree, CGPA, and graduation year',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        {
-          type: 'metrics',
-          title: 'Education',
-          items: [
-            { label: 'Institution', value: PROFILE.education.institution },
-            { label: 'Degree', value: PROFILE.education.degree },
-            { label: 'CGPA', value: PROFILE.education.cgpa },
-            { label: 'Graduation', value: PROFILE.education.graduationYear },
-          ],
-        },
-      ],
-      sideEffect: { navigateSection: 'about', navigateRoute: '/#about' },
-    }),
-  },
-  {
-    name: 'experience',
-    usage: 'experience',
-    summary: 'Jump to Experience section and show Vardaan details',
-    category: 'identity',
-    handler: () => {
-      const exp = EXPERIENCE_ITEMS[0];
-      return {
-        blocks: [
-          { type: 'text', tone: 'accent', text: `${exp.role} — ${exp.projectName}` },
-          { type: 'text', text: exp.summary },
-          { type: 'list', title: 'Key Work', items: exp.responsibilities },
-        ],
-        sideEffect: { navigateSection: 'experience', navigateRoute: '/#experience' },
-      };
-    },
-  },
-  {
-    name: 'achievements',
-    usage: 'achievements',
-    summary: 'Jump to Achievements section and list recognitions',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        {
-          type: 'table',
-          title: 'Achievements',
-          headers: ['Recognition', 'Event'],
-          rows: ACHIEVEMENTS.map((a) => [a.title, a.event]),
-        },
-      ],
-      sideEffect: { navigateSection: 'achievements', navigateRoute: '/#achievements' },
-    }),
-  },
-  {
-    name: 'contact',
-    usage: 'contact',
-    summary: 'Jump to Contact section and list email/social links',
-    category: 'identity',
-    handler: () => ({
-      blocks: [
-        {
-          type: 'links',
-          title: 'Contact Channels',
-          links: [
-            { label: 'Email', value: PROFILE.contact.email, href: `mailto:${PROFILE.contact.email}` },
-            { label: 'GitHub', value: PROFILE.contact.githubHandle, href: PROFILE.contact.github },
-            { label: 'LinkedIn', value: PROFILE.contact.linkedinHandle, href: PROFILE.contact.linkedin },
-          ],
-        },
-      ],
-      sideEffect: { navigateSection: 'contact', navigateRoute: '/#contact' },
-    }),
-  },
-  {
-    name: 'projects',
-    usage: 'projects',
-    summary: 'List featured engineering projects and jump to Projects',
-    category: 'projects',
-    handler: () => ({
-      blocks: PROJECTS.map((p) => ({
-        type: 'project-summary' as const,
-        slug: p.slug,
-        name: p.name,
-        tagline: p.tagline,
-        stack: p.stack.slice(0, 6),
-        metrics: p.metrics.slice(0, 3).map((m) => ({ label: m.label, value: m.value })),
-      })),
-      sideEffect: { navigateSection: 'projects', navigateRoute: '/#projects' },
-    }),
-  },
-  {
-    name: 'inspect',
-    usage: 'inspect <videotube|openpulse|voice-agent>',
-    summary: 'Open interactive Project Inspector for a project',
-    category: 'projects',
-    autocompleteArgs: (partial) => PROJECT_SLUGS.filter((slug) => slug.startsWith(partial)),
-    handler: (args) => {
-      const target = args[0]?.toLowerCase() as ProjectSlug | undefined;
-      if (!target) {
-        return {
-          blocks: [
-            {
-              type: 'error',
-              message: 'inspect: missing project slug',
-              suggestion: 'Usage: inspect <videotube|openpulse|voice-agent>',
-            },
-          ],
-        };
-      }
-      const project = PROJECTS_BY_SLUG[target];
-      if (!project) {
-        return {
-          blocks: [
-            {
-              type: 'error',
-              message: `inspect: unknown project '${args[0]}'`,
-              suggestion: 'Available projects: videotube, openpulse, voice-agent',
-            },
-          ],
-        };
-      }
-      return {
-        blocks: [
-          {
-            type: 'project-summary',
-            slug: project.slug,
-            name: project.name,
-            tagline: project.tagline,
-            stack: project.stack,
-            metrics: project.metrics.map((m) => ({ label: m.label, value: m.value })),
-          },
-          {
-            type: 'diagram',
-            title: `${project.name} Flow`,
-            lines: [project.diagram.summary],
-          },
-        ],
-        sideEffect: {
-          selectProject: project.slug,
-          navigateRoute: `/projects/${project.slug}`,
-        },
-      };
-    },
-  },
-  {
-    name: 'pwd',
-    usage: 'pwd',
-    summary: 'Print current virtual working directory',
-    category: 'navigation',
-    handler: (_args, _raw, ctx) => ({
-      blocks: [{ type: 'text', text: cwdToPwd(ctx.cwd) }],
     }),
   },
   {
     name: 'ls',
-    usage: 'ls [path]',
-    summary: 'List files and directories in the virtual workspace',
+    usage: 'ls [-la] [path]',
+    summary: 'List files and directories',
     category: 'navigation',
-    autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'files-first'),
+    autocompleteArgs: (partial, cwd) => completePath(partial, cwd),
     handler: (args, _raw, ctx) => {
-      const targetPath = args[0] ? resolveVirtualPath(ctx.cwd, args[0]) : ctx.cwd;
+      let longFormat = false;
+      let showHidden = false;
+      let pathArg: string | undefined;
+
+      for (const arg of args) {
+        if (arg.startsWith('-')) {
+          if (arg.includes('l')) longFormat = true;
+          if (arg.includes('a')) showHidden = true;
+        } else if (!pathArg) {
+          pathArg = arg;
+        }
+      }
+
+      const targetPath = pathArg ? resolveVirtualPath(ctx.cwd, pathArg) : ctx.cwd;
       const node = getVirtualNode(targetPath);
       if (!node) {
         return {
           blocks: [
             {
               type: 'error',
-              message: `ls: cannot access '${args[0]}': No such file or directory`,
+              message: `ls: cannot access '${pathArg}': No such file or directory`,
             },
           ],
         };
       }
+
       if (node.kind === 'file') {
         return {
-          blocks: [{ type: 'text', text: node.name }],
+          blocks: [
+            {
+              type: 'text',
+              text: longFormat
+                ? `${node.permissions}  onkar  ${String(node.sizeBytes).padStart(4, ' ')}  ${node.name}`
+                : node.name,
+            },
+          ],
         };
       }
-      const formatted = node.children.map((child) => {
+
+      const entries = showHidden ? ['.', '..', ...node.children] : node.children;
+
+      if (longFormat) {
+        const lines = entries.map((child) => {
+          if (child === '.' || child === '..') {
+            return `drwxr-xr-x  onkar  4096  ${child}/`;
+          }
+          const childFull = targetPath === '/' ? `/${child}` : `${targetPath}/${child}`;
+          const childNode = getVirtualNode(childFull);
+          if (!childNode) return child;
+          const perms = childNode.permissions;
+          const size = childNode.kind === 'dir' ? 4096 : childNode.sizeBytes;
+          const label = childNode.kind === 'dir' ? `${child}/` : child;
+          return `${perms}  onkar  ${String(size).padStart(4, ' ')}  ${label}`;
+        });
+        return {
+          blocks: lines.map((line) => ({
+            type: 'text' as const,
+            text: line,
+            tone: line.endsWith('/') ? ('accent' as const) : ('default' as const),
+          })),
+        };
+      }
+
+      const formatted = entries.map((child) => {
+        if (child === '.' || child === '..') return `${child}/`;
         const childFull = targetPath === '/' ? `/${child}` : `${targetPath}/${child}`;
-        const childNode = getVirtualNode(childFull);
-        return childNode?.kind === 'dir' ? `${child}/` : child;
+        return getVirtualNode(childFull)?.kind === 'dir' ? `${child}/` : child;
       });
+      return { blocks: [{ type: 'list', items: formatted }] };
+    },
+  },
+  {
+    name: 'tree',
+    usage: 'tree [path]',
+    summary: 'Display directory hierarchy as a tree',
+    category: 'navigation',
+    autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'dirs'),
+    handler: (args, _raw, ctx) => {
+      const targetPath = args[0] ? resolveVirtualPath(ctx.cwd, args[0]) : ctx.cwd;
+      const node = getVirtualNode(targetPath);
+      if (!node || node.kind !== 'dir') {
+        return {
+          blocks: [{ type: 'error', message: `tree: '${args[0] ?? ''}' is not a directory` }],
+        };
+      }
+      const header = cwdToDisplay(targetPath);
+      const lines = [header, ...buildTreeLines(targetPath)];
       return {
-        blocks: [{ type: 'list', items: formatted }],
+        blocks: [{ type: 'text', text: lines.join('\n') }],
       };
     },
   },
   {
     name: 'cd',
-    usage: 'cd [directory]',
-    summary: 'Change virtual directory and sync portfolio view',
+    usage: 'cd [dir]',
+    summary: 'Change current working directory',
     category: 'navigation',
     autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'dirs'),
-    handler: (args) => {
-      const arg = args[0];
-      if (!arg || arg === '~' || arg === '/') {
+    handler: (args, _raw, ctx) => {
+      const target = args[0];
+      const nextPath = !target || target === '~' || target === '/' ? '/' : resolveVirtualPath(ctx.cwd, target);
+      const node = getVirtualNode(nextPath);
+
+      if (!node) {
         return {
-          blocks: [{ type: 'text', tone: 'muted', text: 'Switched directory to ~' }],
-          sideEffect: { setCwd: '/', selectProject: null, navigateSection: 'home', navigateRoute: '/' },
+          blocks: [
+            {
+              type: 'error',
+              message: `cd: ${target}: No such file or directory`,
+              suggestion: 'Run "ls" or "tree" to see directories.',
+            },
+          ],
         };
       }
-      // Always checked inside resolveVirtualPath with ctx in wrapper? Let's pass cwd from handler args!
+      if (node.kind !== 'dir') {
+        return {
+          blocks: [
+            {
+              type: 'error',
+              message: `cd: ${target}: Not a directory`,
+              suggestion: `Use "cat ${target}" to read it.`,
+            },
+          ],
+        };
+      }
+
+      const display = cwdToDisplay(nextPath);
+      const blocks: CommandResult['blocks'] = [
+        { type: 'text', tone: 'muted', text: `cwd -> ${display}` },
+      ];
+      if (node.projectSlug) {
+        blocks.push({
+          type: 'text',
+          tone: 'accent',
+          text: `Inside ${node.projectSlug}. Run "cat README.md" to read or "xdg-open ." to open Case Study UI.`,
+        });
+      }
+
       return {
-        blocks: [{ type: 'text', text: `cd: ${arg}` }],
+        blocks,
+        sideEffect: { setCwd: nextPath },
       };
     },
   },
   {
+    name: 'pwd',
+    usage: 'pwd',
+    summary: 'Print working directory path',
+    category: 'navigation',
+    handler: (_args, _raw, ctx) => ({
+      blocks: [{ type: 'text', text: cwdToPwd(ctx.cwd) }],
+    }),
+  },
+  {
     name: 'cat',
     usage: 'cat <file>',
-    summary: 'Read markdown or JSON portfolio files',
+    summary: 'Print file contents inside the terminal (stays on page)',
     category: 'projects',
     autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'files-first'),
     handler: (args, _raw, ctx) => {
@@ -365,7 +299,7 @@ export const COMMANDS: CommandDefinition[] = [
             {
               type: 'error',
               message: `cat: ${args[0]}: No such file or directory`,
-              suggestion: 'Try "ls" or "ls projects" to inspect available files.',
+              suggestion: 'Try "ls" or "find" to locate files.',
             },
           ],
         };
@@ -381,45 +315,308 @@ export const COMMANDS: CommandDefinition[] = [
           ],
         };
       }
+
       return {
         blocks: node.read().map((line) => ({
           type: 'text' as const,
           text: line || ' ',
           tone: line.startsWith('#') ? ('accent' as const) : ('default' as const),
         })),
-        sideEffect: {
-          navigateSection: node.section,
-          selectProject: node.projectSlug ?? undefined,
-          navigateRoute: node.projectSlug
-            ? `/projects/${node.projectSlug}`
-            : node.section
-              ? `/#${node.section}`
-              : undefined,
-        },
       };
     },
   },
   {
-    name: 'open',
-    usage: 'open <github|linkedin|resume|email>',
-    summary: 'Open GitHub, LinkedIn, Resume download, or email action',
-    category: 'actions',
-    autocompleteArgs: (partial) =>
-      ['github', 'linkedin', 'resume', 'email'].filter((item) => item.startsWith(partial)),
-    handler: (args) => {
-      const target = args[0]?.toLowerCase();
-      if (!target) {
+    name: 'head',
+    usage: 'head [-n N] <file>',
+    summary: 'Print the first N lines of a file (default 5)',
+    category: 'projects',
+    autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'files-first'),
+    handler: (args, _raw, ctx) => {
+      let count = 5;
+      let fileArg: string | undefined;
+
+      for (let i = 0; i < args.length; i += 1) {
+        if (args[i] === '-n' && args[i + 1]) {
+          const parsed = Number.parseInt(args[i + 1], 10);
+          if (!Number.isNaN(parsed) && parsed > 0) count = parsed;
+          i += 1;
+        } else if (!args[i].startsWith('-')) {
+          fileArg = args[i];
+        }
+      }
+
+      if (!fileArg) {
+        return {
+          blocks: [{ type: 'error', message: 'head: missing file operand', suggestion: 'Usage: head [-n 5] <file>' }],
+        };
+      }
+      const resolved = resolveVirtualPath(ctx.cwd, fileArg);
+      const node = getVirtualNode(resolved);
+      if (!node || node.kind !== 'file') {
+        return {
+          blocks: [{ type: 'error', message: `head: cannot open '${fileArg}' for reading` }],
+        };
+      }
+
+      return {
+        blocks: node.read().slice(0, count).map((line) => ({
+          type: 'text' as const,
+          text: line || ' ',
+          tone: line.startsWith('#') ? ('accent' as const) : ('default' as const),
+        })),
+      };
+    },
+  },
+  {
+    name: 'grep',
+    usage: 'grep [-i] <pattern> [file]',
+    summary: 'Search portfolio files for a matching keyword',
+    category: 'projects',
+    autocompleteArgs: (partial, cwd) => completePath(partial, cwd, 'files-first'),
+    handler: (args, _raw, ctx) => {
+      const filteredArgs = args.filter((a) => a !== '-i' && a !== '-n');
+      const pattern = filteredArgs[0];
+      const fileArg = filteredArgs[1];
+
+      if (!pattern) {
         return {
           blocks: [
             {
               type: 'error',
-              message: 'open: missing target',
-              suggestion: 'Usage: open <github|linkedin|resume|email>',
+              message: 'grep: missing search pattern',
+              suggestion: 'Usage: grep [-i] <pattern> [file] (e.g. grep -i redis)',
             },
           ],
         };
       }
-      switch (target) {
+
+      const needle = pattern.toLowerCase();
+      const targetFiles = fileArg
+        ? (() => {
+            const node = getVirtualNode(resolveVirtualPath(ctx.cwd, fileArg));
+            return node && node.kind === 'file' ? [node] : [];
+          })()
+        : getAllVirtualFiles();
+
+      if (fileArg && targetFiles.length === 0) {
+        return {
+          blocks: [{ type: 'error', message: `grep: ${fileArg}: No such file` }],
+        };
+      }
+
+      const matches: string[] = [];
+      for (const file of targetFiles) {
+        for (const line of file.read()) {
+          if (line.toLowerCase().includes(needle)) {
+            matches.push(`${cwdToDisplay(file.path)}: ${line.trim()}`);
+          }
+        }
+      }
+
+      if (matches.length === 0) {
+        return {
+          blocks: [{ type: 'text', tone: 'muted', text: `(no matches for "${pattern}")` }],
+        };
+      }
+
+      return {
+        blocks: matches.slice(0, 14).map((m) => ({ type: 'text' as const, text: m })),
+      };
+    },
+  },
+  {
+    name: 'find',
+    usage: 'find [pattern]',
+    summary: 'Find files and directories in the virtual workspace',
+    category: 'navigation',
+    handler: (args) => {
+      const needle = (args[0] ?? '').toLowerCase();
+      const allPaths = [
+        '~/',
+        '~/README.md',
+        '~/about.md',
+        '~/skills.json',
+        '~/education.md',
+        '~/achievements.md',
+        '~/contact.md',
+        '~/experience/vardaan.md',
+        '~/projects/videotube.md',
+        '~/projects/openpulse.md',
+        '~/projects/voice-agent.md',
+        '~/projects/architecture.md',
+        '~/projects/decisions.md',
+      ];
+      const results = needle ? allPaths.filter((p) => p.toLowerCase().includes(needle)) : allPaths;
+      return {
+        blocks: results.length
+          ? results.map((p) => ({ type: 'text' as const, text: p }))
+          : [{ type: 'text', tone: 'muted', text: `(no files matching "${args[0]}")` }],
+      };
+    },
+  },
+  {
+    name: 'whoami',
+    usage: 'whoami',
+    summary: 'Print current developer user',
+    category: 'identity',
+    handler: () => ({
+      blocks: [
+        { type: 'text', tone: 'accent', text: `${PROFILE.handle} (${PROFILE.name})` },
+        { type: 'text', tone: 'muted', text: `${PROFILE.role} · ${PROFILE.education.institution}` },
+      ],
+    }),
+  },
+  {
+    name: 'id',
+    usage: 'id',
+    summary: 'Print user identity, role, and groups',
+    category: 'identity',
+    handler: () => ({
+      blocks: [
+        {
+          type: 'text',
+          text: 'uid=1000(onkar) gid=1000(backend) groups=1000(backend),27(docker),999(ai-agents),443(postgres)',
+        },
+      ],
+    }),
+  },
+  {
+    name: 'uname',
+    usage: 'uname [-a]',
+    summary: 'Print workspace system information',
+    category: 'identity',
+    handler: (args) => ({
+      blocks: [
+        {
+          type: 'text',
+          text: args.includes('-a')
+            ? 'Linux wce-sangli 6.12-arch-portfolio #1 SMP x86_64 NodeJS/TypeScript/Python GNU/Linux'
+            : 'Linux',
+        },
+      ],
+    }),
+  },
+  {
+    name: 'env',
+    usage: 'env',
+    summary: 'Print workspace environment variables',
+    category: 'identity',
+    handler: () => ({
+      blocks: [
+        { type: 'text', text: `USER=${PROFILE.handle}` },
+        { type: 'text', text: `ROLE=${PROFILE.role}` },
+        { type: 'text', text: `SCHOOL=${PROFILE.education.institution}` },
+        { type: 'text', text: `CGPA=${PROFILE.education.cgpa}` },
+        { type: 'text', text: `EMAIL=${PROFILE.contact.email}` },
+        { type: 'text', text: 'SHELL=/bin/zsh' },
+      ],
+    }),
+  },
+  {
+    name: 'htop',
+    usage: 'htop',
+    summary: 'Inspect portfolio highlights & project metrics in terminal',
+    category: 'identity',
+    handler: () => ({
+      blocks: [
+        {
+          type: 'table',
+          title: 'Active Projects & Verified Metrics',
+          headers: ['Service', 'Key Metrics'],
+          rows: PROJECTS.map((p) => [
+            p.slug,
+            p.metrics
+              .slice(0, 2)
+              .map((m) => `${m.label}: ${m.value}`)
+              .join(' | '),
+          ]),
+        },
+      ],
+    }),
+  },
+  {
+    name: 'xdg-open',
+    aliases: ['open', 'inspect'],
+    usage: 'xdg-open <target>',
+    summary: 'Open a project Case Study, section, or external link in the UI',
+    category: 'actions',
+    autocompleteArgs: (partial) =>
+      [
+        'projects/videotube',
+        'projects/openpulse',
+        'projects/voice-agent',
+        'about',
+        'skills',
+        'projects',
+        'experience',
+        'achievements',
+        'contact',
+        'recruiter',
+        'github',
+        'linkedin',
+        'resume',
+        'email',
+      ].filter((item) => item.startsWith(partial)),
+    handler: (args, _raw, ctx) => {
+      const rawTarget = args[0]?.toLowerCase();
+      if (!rawTarget) {
+        return {
+          blocks: [
+            {
+              type: 'error',
+              message: 'xdg-open: missing target',
+              suggestion:
+                'Usage: xdg-open <projects/videotube|about|projects|recruiter|github|linkedin|resume|email>',
+            },
+          ],
+        };
+      }
+
+      if (rawTarget === '.' && ctx.cwd.startsWith('/projects/')) {
+        const slug = ctx.cwd.replace('/projects/', '') as ProjectSlug;
+        if (PROJECTS_BY_SLUG[slug]) {
+          return {
+            blocks: [{ type: 'text', tone: 'success', text: `Opening ${PROJECTS_BY_SLUG[slug].name} inspector...` }],
+            sideEffect: { selectProject: slug, navigateRoute: `/projects/${slug}` },
+          };
+        }
+      }
+
+      const normalizedProject = rawTarget.replace(/^~?\/?projects\//, '').replace(/\.md$/, '') as ProjectSlug;
+      if (PROJECT_SLUGS.includes(normalizedProject)) {
+        return {
+          blocks: [
+            {
+              type: 'text',
+              tone: 'success',
+              text: `Opening ${PROJECTS_BY_SLUG[normalizedProject].name} Case Study...`,
+            },
+          ],
+          sideEffect: {
+            selectProject: normalizedProject,
+            navigateRoute: `/projects/${normalizedProject}`,
+          },
+        };
+      }
+
+      if (SECTION_NAMES.includes(rawTarget as SectionId)) {
+        return {
+          blocks: [{ type: 'text', tone: 'success', text: `Navigating to ./${rawTarget} ...` }],
+          sideEffect: { navigateSection: rawTarget as SectionId },
+        };
+      }
+
+      switch (rawTarget) {
+        case 'recruiter':
+          return {
+            blocks: [{ type: 'text', tone: 'success', text: 'Opening Recruiter View...' }],
+            sideEffect: { setMode: 'recruiter' },
+          };
+        case 'website':
+          return {
+            blocks: [{ type: 'text', tone: 'success', text: 'Returning to full website view...' }],
+            sideEffect: { setMode: 'hybrid' },
+          };
         case 'github':
           return {
             blocks: [{ type: 'text', tone: 'success', text: `Opening ${PROFILE.contact.github} ...` }],
@@ -432,12 +629,12 @@ export const COMMANDS: CommandDefinition[] = [
           };
         case 'email':
           return {
-            blocks: [{ type: 'text', tone: 'success', text: `Opening mail client for ${PROFILE.contact.email} ...` }],
+            blocks: [{ type: 'text', tone: 'success', text: `Opening mailto:${PROFILE.contact.email} ...` }],
             sideEffect: { openExternal: `mailto:${PROFILE.contact.email}` },
           };
         case 'resume':
           return {
-            blocks: [{ type: 'text', tone: 'accent', text: 'Opening resume download...' }],
+            blocks: [{ type: 'text', tone: 'accent', text: 'Downloading resume PDF...' }],
             sideEffect: { openResume: true },
           };
         default:
@@ -445,8 +642,8 @@ export const COMMANDS: CommandDefinition[] = [
             blocks: [
               {
                 type: 'error',
-                message: `open: unknown target '${args[0]}'`,
-                suggestion: 'Supported targets: github, linkedin, resume, email',
+                message: `xdg-open: unknown target '${args[0]}'`,
+                suggestion: 'Try: xdg-open projects/videotube, xdg-open github, xdg-open resume, or xdg-open contact',
               },
             ],
           };
@@ -454,113 +651,27 @@ export const COMMANDS: CommandDefinition[] = [
     },
   },
   {
-    name: 'resume',
-    usage: 'resume',
-    summary: 'Trigger resume download / asset dialog',
-    category: 'actions',
-    handler: () => ({
-      blocks: [{ type: 'text', tone: 'accent', text: 'Launching resume download handler...' }],
-      sideEffect: { openResume: true },
-    }),
-  },
-  {
-    name: 'recruiter',
-    usage: 'recruiter',
-    summary: 'Toggle concise Recruiter View presentation mode',
-    category: 'actions',
-    handler: () => ({
-      blocks: [{ type: 'text', tone: 'success', text: 'Switching to Recruiter View...' }],
-      sideEffect: { setMode: 'recruiter' },
-    }),
-  },
-  {
-    name: 'mode',
-    usage: 'mode <website|terminal|recruiter>',
-    summary: 'Switch workspace view mode',
-    category: 'actions',
-    autocompleteArgs: (partial) =>
-      ['website', 'terminal', 'recruiter'].filter((m) => m.startsWith(partial)),
+    name: 'which',
+    usage: 'which <command>',
+    summary: 'Locate a shell builtin command',
+    category: 'utility',
+    autocompleteArgs: (partial) => COMMANDS.map((c) => c.name).filter((n) => n.startsWith(partial)),
     handler: (args) => {
-      const m = args[0]?.toLowerCase();
-      if (m === 'website' || m === 'hybrid') {
-        return {
-          blocks: [{ type: 'text', tone: 'success', text: 'Switched to Hybrid Website + Terminal mode.' }],
-          sideEffect: { setMode: 'hybrid' },
-        };
+      const target = args[0]?.toLowerCase();
+      if (!target) {
+        return { blocks: [{ type: 'error', message: 'which: missing command name' }] };
       }
-      if (m === 'terminal') {
-        return {
-          blocks: [{ type: 'text', tone: 'success', text: 'Expanded Terminal Workspace mode.' }],
-          sideEffect: { setMode: 'terminal' },
-        };
+      const cmd = findCommand(target);
+      if (!cmd) {
+        return { blocks: [{ type: 'error', message: `${target} not found` }] };
       }
-      if (m === 'recruiter') {
-        return {
-          blocks: [{ type: 'text', tone: 'success', text: 'Switched to Recruiter View.' }],
-          sideEffect: { setMode: 'recruiter' },
-        };
-      }
-      return {
-        blocks: [
-          {
-            type: 'error',
-            message: `mode: invalid mode '${args[0] ?? ''}'`,
-            suggestion: 'Usage: mode <website|terminal|recruiter>',
-          },
-        ],
-      };
+      return { blocks: [{ type: 'text', text: `/usr/local/bin/${cmd.name}` }] };
     },
-  },
-  {
-    name: 'date',
-    usage: 'date',
-    summary: 'Print current local date and time',
-    category: 'utility',
-    handler: () => ({
-      blocks: [{ type: 'text', text: new Date().toString() }],
-    }),
-  },
-  {
-    name: 'echo',
-    usage: 'echo <text>',
-    summary: 'Print safe plain text to terminal output',
-    category: 'utility',
-    handler: (args) => ({
-      blocks: [{ type: 'text', text: args.join(' ') }],
-    }),
-  },
-  {
-    name: 'history',
-    usage: 'history',
-    summary: 'Display commands executed in this session',
-    category: 'utility',
-    handler: (_args, _raw, ctx) => {
-      if (ctx.history.length === 0) {
-        return { blocks: [{ type: 'text', tone: 'muted', text: '(history is empty)' }] };
-      }
-      return {
-        blocks: ctx.history.map((item, idx) => ({
-          type: 'text' as const,
-          text: `${String(idx + 1).padStart(3, ' ')}  ${item}`,
-        })),
-      };
-    },
-  },
-  {
-    name: 'clear',
-    aliases: ['cls'],
-    usage: 'clear',
-    summary: 'Clear terminal output history',
-    category: 'utility',
-    handler: () => ({
-      blocks: [],
-      sideEffect: { clearTerminal: true },
-    }),
   },
   {
     name: 'man',
     usage: 'man <command>',
-    summary: 'Show manual documentation for a command',
+    summary: 'Show manual page for a command',
     category: 'utility',
     autocompleteArgs: (partial) => COMMANDS.map((c) => c.name).filter((n) => n.startsWith(partial)),
     handler: (args) => {
@@ -571,7 +682,7 @@ export const COMMANDS: CommandDefinition[] = [
             {
               type: 'error',
               message: 'What manual page do you want?',
-              suggestion: 'Usage: man <command> (e.g. man cat)',
+              suggestion: 'Usage: man <command> (e.g. man grep)',
             },
           ],
         };
@@ -583,7 +694,7 @@ export const COMMANDS: CommandDefinition[] = [
             {
               type: 'error',
               message: `No manual entry for ${target}`,
-              suggestion: 'Run "help" to see all documented commands.',
+              suggestion: 'Run "help" to list commands.',
             },
           ],
         };
@@ -601,9 +712,55 @@ export const COMMANDS: CommandDefinition[] = [
     },
   },
   {
+    name: 'date',
+    usage: 'date',
+    summary: 'Print current system date and time',
+    category: 'utility',
+    handler: () => ({
+      blocks: [{ type: 'text', text: new Date().toString() }],
+    }),
+  },
+  {
+    name: 'echo',
+    usage: 'echo <text>',
+    summary: 'Print text to standard output',
+    category: 'utility',
+    handler: (args) => ({
+      blocks: [{ type: 'text', text: args.join(' ') }],
+    }),
+  },
+  {
+    name: 'history',
+    usage: 'history',
+    summary: 'Print session command history',
+    category: 'utility',
+    handler: (_args, _raw, ctx) => {
+      if (ctx.history.length === 0) {
+        return { blocks: [{ type: 'text', tone: 'muted', text: '(history is empty)' }] };
+      }
+      return {
+        blocks: ctx.history.map((item, idx) => ({
+          type: 'text' as const,
+          text: `${String(idx + 1).padStart(3, ' ')}  ${item}`,
+        })),
+      };
+    },
+  },
+  {
+    name: 'clear',
+    aliases: ['cls'],
+    usage: 'clear',
+    summary: 'Clear terminal screen',
+    category: 'utility',
+    handler: () => ({
+      blocks: [],
+      sideEffect: { clearTerminal: true },
+    }),
+  },
+  {
     name: 'sudo',
     usage: 'sudo hire onkar',
-    summary: 'Shortcut alias to open the contact interface',
+    summary: 'Jump straight to contact channels',
     category: 'actions',
     autocompleteArgs: (partial) => (partial.startsWith('h') || !partial ? ['hire onkar'] : []),
     handler: (args) => {
@@ -614,8 +771,7 @@ export const COMMANDS: CommandDefinition[] = [
             {
               type: 'contact-action',
               title: 'Contact interface unlocked',
-              subtitle:
-                'No privilege escalation needed—jumping straight to contact details and recruiter summary.',
+              subtitle: 'Jumping to ./contact — email, GitHub, LinkedIn, and resume.',
             },
           ],
           sideEffect: {
@@ -628,8 +784,8 @@ export const COMMANDS: CommandDefinition[] = [
         blocks: [
           {
             type: 'error',
-            message: 'sudo: this is a portfolio shell without system privileges.',
-            suggestion: 'Try "sudo hire onkar" or "contact".',
+            message: 'sudo: portfolio shell has no root escalation.',
+            suggestion: 'Try "sudo hire onkar" or "cat contact.md".',
           },
         ],
       };
@@ -637,70 +793,24 @@ export const COMMANDS: CommandDefinition[] = [
   },
 ];
 
-// Patch `cd` handler so it properly uses `ctx.cwd`
-const cdCommand = COMMANDS.find((c) => c.name === 'cd');
-if (cdCommand) {
-  cdCommand.handler = (args, _raw, ctx) => {
-    const target = args[0];
-    if (!target || target === '~' || target === '~/') {
-      return {
-        blocks: [{ type: 'text', tone: 'muted', text: 'cwd -> ~' }],
-        sideEffect: {
-          setCwd: '/',
-          selectProject: null,
-          navigateSection: 'home',
-          navigateRoute: '/',
-        },
-      };
-    }
-
-    const nextPath = resolveVirtualPath(ctx.cwd, target);
-    const node = getVirtualNode(nextPath);
-    if (!node) {
-      return {
-        blocks: [
-          {
-            type: 'error',
-            message: `cd: ${target}: No such file or directory`,
-            suggestion: 'Try "ls" or "cd projects/videotube"',
-          },
-        ],
-      };
-    }
-    if (node.kind !== 'dir') {
-      return {
-        blocks: [
-          {
-            type: 'error',
-            message: `cd: ${target}: Not a directory`,
-            suggestion: `Use "cat ${target}" to read this file.`,
-          },
-        ],
-      };
-    }
-
-    return {
-      blocks: [{ type: 'text', tone: 'muted', text: `cwd -> ${nextPath === '/' ? '~' : `~${nextPath}`}` }],
-      sideEffect: {
-        setCwd: nextPath,
-        selectProject: node.projectSlug ?? null,
-        navigateSection: node.section,
-        navigateRoute: node.projectSlug
-          ? `/projects/${node.projectSlug}`
-          : node.section
-            ? `/#${node.section}`
-            : '/',
-      },
-    };
-  };
-}
-
 export function findCommand(name: string): CommandDefinition | undefined {
   const lower = name.toLowerCase();
   return COMMANDS.find(
     (cmd) => cmd.name === lower || (cmd.aliases && cmd.aliases.includes(lower)),
   );
 }
+
+const SECTION_HINTS: Record<string, string> = {
+  about: 'Try "cat about.md" to read here, or "xdg-open about" to jump in the UI.',
+  skills: 'Try "cat skills.json" to read here, or "xdg-open skills" to jump in the UI.',
+  education: 'Try "cat education.md" to read here.',
+  experience: 'Try "cat experience/vardaan.md" or "xdg-open experience".',
+  projects: 'Try "ls projects" or "xdg-open projects/videotube".',
+  achievements: 'Try "cat achievements.md" or "xdg-open achievements".',
+  contact: 'Try "cat contact.md", "xdg-open contact", or "sudo hire onkar".',
+  recruiter: 'Try "xdg-open recruiter" to open the 10-second Recruiter View.',
+  resume: 'Try "xdg-open resume" to download the PDF.',
+};
 
 export function executeTerminalCommand(rawInput: string, ctx: CommandContext): CommandResult | null {
   const parsed = parseCommandInput(rawInput);
@@ -710,6 +820,19 @@ export function executeTerminalCommand(rawInput: string, ctx: CommandContext): C
 
   const def = findCommand(parsed.command);
   if (!def) {
+    const sectionHint = SECTION_HINTS[parsed.command];
+    if (sectionHint) {
+      return {
+        blocks: [
+          {
+            type: 'error',
+            message: `zsh: command not found: ${parsed.command}`,
+            suggestion: sectionHint,
+          },
+        ],
+      };
+    }
+
     const candidates = COMMANDS.map((c) => c.name);
     let bestMatch = '';
     let bestScore = Infinity;
@@ -721,7 +844,9 @@ export function executeTerminalCommand(rawInput: string, ctx: CommandContext): C
       }
     }
     const suggestion =
-      bestScore <= 3 ? `Did you mean "${bestMatch}"? Type "help" for all commands.` : 'Type "help" to list available commands.';
+      bestScore <= 3
+        ? `Did you mean "${bestMatch}"? Run "help" to list commands.`
+        : 'Run "help" to list Linux commands.';
     return {
       blocks: [
         {

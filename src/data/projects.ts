@@ -6,7 +6,7 @@ export const PROJECTS: ProjectData[] = [
     name: 'VideoTube Backend',
     tagline: 'Strict TypeScript Backend & Async Media Pipeline',
     shortDescription:
-      'Modernized a legacy JavaScript/MongoDB video backend into a layered TypeScript/PostgreSQL architecture with under-100ms async uploads and horizontally scalable WebSockets.',
+      'Strict TypeScript & PostgreSQL backend with BullMQ async uploads (<100ms HTTP 202) and Redis Pub/Sub WebSockets.',
     problemStatement:
       'The legacy JavaScript/MongoDB codebase coupled route handlers directly to database queries, blocked HTTP threads during video uploads, and held WebSocket state in a single process that could not scale horizontally.',
     architectureSummary:
@@ -265,7 +265,7 @@ export const PROJECTS: ProjectData[] = [
     name: 'OpenPulse',
     tagline: 'Two-Service RAG Repository Analyzer & RBAC Gateway',
     shortDescription:
-      'Three-tier microservice platform separating a Node.js/Express API gateway from a Python FastAPI RAG pipeline with SHA-hash caching that cuts repeat LLM costs by up to 90%.',
+      'Node.js RBAC gateway + Python FastAPI RAG microservice with SHA-hash caching that cuts repeat LLM costs up to 90%.',
     problemStatement:
       'Running heavy document chunking, embedding generation, and LLM inference inside a general web API server creates thread contention and wastes LLM API budget when analyzing unchanged repository code.',
     architectureSummary:
@@ -488,7 +488,7 @@ export const PROJECTS: ProjectData[] = [
     name: 'Intelligent Voice Agent',
     tagline: 'Hierarchical Multi-Agent Voice Assistant & Self-Learning Loop',
     shortDescription:
-      'Multi-agent Twilio voice system built with Google ADK and FastAPI that eliminates caller dead air with async webhooks and improves routing via a +10/-50 self-reflection reward loop.',
+      'Google ADK multi-agent Twilio voice bot with async filler responses and a +10/-50 self-reflection feedback loop.',
     problemStatement:
       'Live phone callers hang up when a voice bot goes silent for several seconds during multi-step LLM reasoning, and static prompts repeat the same routing or response mistakes across calls.',
     architectureSummary:

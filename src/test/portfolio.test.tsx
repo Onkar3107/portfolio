@@ -1,10 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../app/App';
 
 describe('Portfolio UI & Terminal Synchronization', () => {
-  it('renders hero, navigation, and standard portfolio sections', () => {
+  it('renders hero, navigation, and concise portfolio sections', () => {
     window.history.pushState({}, '', '/');
     render(<App />);
 
@@ -19,13 +19,18 @@ describe('Portfolio UI & Terminal Synchronization', () => {
     expect(screen.getByText(/Vardaan — CSR Management Portal/i)).toBeInTheDocument();
   });
 
-  it('synchronizes terminal command execution with Project Inspector route and API playground', async () => {
+  it('keeps cat inline in terminal and navigates only on explicit xdg-open', async () => {
     window.history.pushState({}, '', '/');
     const user = userEvent.setup();
     render(<App />);
 
     const termInput = screen.getByLabelText('Terminal command input');
-    await user.type(termInput, 'cd projects/videotube{Enter}');
+    await user.type(termInput, 'cat projects/videotube.md{Enter}');
+
+    expect(window.location.pathname).toBe('/');
+    expect(screen.getByText(/# VideoTube Backend/i)).toBeInTheDocument();
+
+    await user.type(termInput, 'xdg-open projects/videotube{Enter}');
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/projects/videotube');
@@ -58,17 +63,15 @@ describe('Portfolio UI & Terminal Synchronization', () => {
     });
   });
 
-  it('opens resume modal when PDF asset is not configured', async () => {
+  it('triggers PDF download when resume asset is configured in public/', async () => {
     window.history.pushState({}, '', '/');
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(screen.getAllByRole('button', { name: 'Download Resume' })[0]);
-
-    expect(
-      screen.getByRole('dialog', { name: 'Resume download configuration' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Resume PDF Asset Not Attached/i)).toBeInTheDocument();
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    clickSpy.mockRestore();
   });
 
   it('validates contact composer before opening mail client', async () => {

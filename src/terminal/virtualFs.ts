@@ -9,6 +9,8 @@ export interface VirtualFileNode {
   kind: 'file';
   name: string;
   path: string;
+  permissions: string;
+  sizeBytes: number;
   section?: SectionId;
   projectSlug?: ProjectSlug;
   read: () => string[];
@@ -18,6 +20,7 @@ export interface VirtualDirNode {
   kind: 'dir';
   name: string;
   path: string;
+  permissions: string;
   children: string[];
   section?: SectionId;
   projectSlug?: ProjectSlug;
@@ -28,24 +31,13 @@ export type VirtualNode = VirtualFileNode | VirtualDirNode;
 const buildProjectFileLines = (slug: ProjectSlug): string[] => {
   const project = PROJECTS_BY_SLUG[slug];
   return [
-    `# ${project.name}`,
-    project.tagline,
+    `# ${project.name} — ${project.tagline}`,
+    `Stack   : ${project.stack.join(', ')}`,
+    `Metrics : ${project.metrics.map((m) => `${m.label}: ${m.value}`).join(' | ')}`,
     '',
-    `Stack: ${project.stack.join(' · ')}`,
+    ...project.highlights.slice(0, 4).map((h) => `* ${h}`),
     '',
-    '## Problem',
-    project.problemStatement,
-    '',
-    '## Architecture',
-    project.architectureSummary,
-    '',
-    '## Key Highlights',
-    ...project.highlights.map((h) => `- ${h}`),
-    '',
-    '## Verified Metrics',
-    ...project.metrics.map((m) => `- ${m.label}: ${m.value} — ${m.explanation}`),
-    '',
-    `GitHub: ${project.repoUrl}`,
+    `Case Study UI: run "xdg-open projects/${project.slug}"`,
   ];
 };
 
@@ -54,8 +46,10 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'dir',
     name: '/',
     path: '/',
+    permissions: 'drwxr-xr-x',
     section: 'home',
     children: [
+      'README.md',
       'about.md',
       'skills.json',
       'education.md',
@@ -65,24 +59,40 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
       'contact.md',
     ],
   },
+  '/README.md': {
+    kind: 'file',
+    name: 'README.md',
+    path: '/README.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 312,
+    section: 'home',
+    read: () => [
+      `# ${PROFILE.name} (${PROFILE.terminalHost})`,
+      `${PROFILE.role} — ${PROFILE.education.institution}`,
+      '',
+      'Try: ls -la | tree | cat projects/videotube.md | grep -i redis | xdg-open projects/openpulse',
+    ],
+  },
   '/about.md': {
     kind: 'file',
     name: 'about.md',
     path: '/about.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 428,
     section: 'about',
     read: () => [
-      `# ${PROFILE.name} — ${PROFILE.role}`,
+      `# ${PROFILE.name}`,
+      PROFILE.aboutIntro[0],
       '',
-      ...PROFILE.aboutIntro,
-      '',
-      '## Engineering Focus',
-      ...PROFILE.engineeringFocus.map((item) => `- ${item}`),
+      ...PROFILE.engineeringFocus.map((item) => `* ${item}`),
     ],
   },
   '/skills.json': {
     kind: 'file',
     name: 'skills.json',
     path: '/skills.json',
+    permissions: '-rw-r--r--',
+    sizeBytes: 512,
     section: 'skills',
     read: () => {
       const obj = Object.fromEntries(SKILL_GROUPS.map((g) => [g.cliKey, g.items]));
@@ -93,9 +103,10 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'education.md',
     path: '/education.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 196,
     section: 'about',
     read: () => [
-      '# Education',
       `Institution : ${PROFILE.education.institution}`,
       `Degree      : ${PROFILE.education.degree}`,
       `CGPA        : ${PROFILE.education.cgpa}`,
@@ -106,6 +117,7 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'dir',
     name: 'experience',
     path: '/experience',
+    permissions: 'drwxr-xr-x',
     section: 'experience',
     children: ['vardaan.md'],
   },
@@ -113,18 +125,17 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'vardaan.md',
     path: '/experience/vardaan.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 364,
     section: 'experience',
     read: () => {
       const exp = EXPERIENCE_ITEMS[0];
       return [
-        `# ${exp.role}`,
-        `Project      : ${exp.projectName}`,
-        `Organization : ${exp.organization}`,
-        '',
+        `# ${exp.role} — ${exp.projectName}`,
+        `Org: ${exp.organization}`,
         exp.summary,
         '',
-        '## Responsibilities',
-        ...exp.responsibilities.map((r) => `- ${r}`),
+        ...exp.responsibilities.map((r) => `* ${r}`),
       ];
     },
   },
@@ -132,6 +143,7 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'dir',
     name: 'projects',
     path: '/projects',
+    permissions: 'drwxr-xr-x',
     section: 'projects',
     children: [
       'videotube',
@@ -148,6 +160,7 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'dir',
     name: 'videotube',
     path: '/projects/videotube',
+    permissions: 'drwxr-xr-x',
     section: 'projects',
     projectSlug: 'videotube',
     children: ['README.md', 'architecture.md', 'decisions.md'],
@@ -156,6 +169,8 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'README.md',
     path: '/projects/videotube/README.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 640,
     section: 'projects',
     projectSlug: 'videotube',
     read: () => buildProjectFileLines('videotube'),
@@ -164,35 +179,32 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'architecture.md',
     path: '/projects/videotube/architecture.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 310,
     section: 'projects',
     projectSlug: 'videotube',
     read: () => [
       '# VideoTube Architecture',
-      PROJECTS_BY_SLUG.videotube.diagram.summary,
-      '',
-      'Sync path : Client -> Express API (Controller) -> Service -> Repository -> PostgreSQL',
-      'Async path: Express API -> BullMQ (Redis) -> Worker -> Processing -> Redis Pub/Sub -> WebSockets',
+      'Sync : Client -> Express (Controller) -> Service -> Repository -> PostgreSQL',
+      'Async: Express -> BullMQ (Redis) -> Worker -> Redis Pub/Sub -> WebSockets',
     ],
   },
   '/projects/videotube/decisions.md': {
     kind: 'file',
     name: 'decisions.md',
     path: '/projects/videotube/decisions.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 490,
     section: 'projects',
     projectSlug: 'videotube',
     read: () =>
-      PROJECTS_BY_SLUG.videotube.decisions.flatMap((d) => [
-        `## ${d.title}`,
-        `Chosen      : ${d.chosen}`,
-        `Alternatives: ${d.alternatives}`,
-        `Trade-offs  : ${d.tradeOffs}`,
-        '',
-      ]),
+      PROJECTS_BY_SLUG.videotube.decisions.map((d) => `* ${d.title}: ${d.chosen}`),
   },
   '/projects/openpulse': {
     kind: 'dir',
     name: 'openpulse',
     path: '/projects/openpulse',
+    permissions: 'drwxr-xr-x',
     section: 'projects',
     projectSlug: 'openpulse',
     children: ['README.md', 'architecture.md', 'decisions.md'],
@@ -201,6 +213,8 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'README.md',
     path: '/projects/openpulse/README.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 620,
     section: 'projects',
     projectSlug: 'openpulse',
     read: () => buildProjectFileLines('openpulse'),
@@ -209,35 +223,32 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'architecture.md',
     path: '/projects/openpulse/architecture.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 330,
     section: 'projects',
     projectSlug: 'openpulse',
     read: () => [
       '# OpenPulse Architecture',
-      PROJECTS_BY_SLUG.openpulse.diagram.summary,
-      '',
-      'Web Gateway : React Client -> Node.js/Express (OAuth + RBAC, 30+ APIs) -> PostgreSQL',
-      'RAG Service : FastAPI -> SHA-Hash Cache (-90% cost) -> LangChain + Sentence Transformers -> ChromaDB -> LLM',
+      'Gateway: React -> Node.js/Express (OAuth + RBAC, 30+ APIs) -> PostgreSQL',
+      'RAG    : FastAPI -> SHA-Hash Cache (-90% cost) -> LangChain + ChromaDB -> LLM',
     ],
   },
   '/projects/openpulse/decisions.md': {
     kind: 'file',
     name: 'decisions.md',
     path: '/projects/openpulse/decisions.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 420,
     section: 'projects',
     projectSlug: 'openpulse',
     read: () =>
-      PROJECTS_BY_SLUG.openpulse.decisions.flatMap((d) => [
-        `## ${d.title}`,
-        `Chosen      : ${d.chosen}`,
-        `Alternatives: ${d.alternatives}`,
-        `Trade-offs  : ${d.tradeOffs}`,
-        '',
-      ]),
+      PROJECTS_BY_SLUG.openpulse.decisions.map((d) => `* ${d.title}: ${d.chosen}`),
   },
   '/projects/voice-agent': {
     kind: 'dir',
     name: 'voice-agent',
     path: '/projects/voice-agent',
+    permissions: 'drwxr-xr-x',
     section: 'projects',
     projectSlug: 'voice-agent',
     children: ['README.md', 'architecture.md', 'decisions.md'],
@@ -246,6 +257,8 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'README.md',
     path: '/projects/voice-agent/README.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 680,
     section: 'projects',
     projectSlug: 'voice-agent',
     read: () => buildProjectFileLines('voice-agent'),
@@ -254,36 +267,34 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'architecture.md',
     path: '/projects/voice-agent/architecture.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 350,
     section: 'projects',
     projectSlug: 'voice-agent',
     read: () => [
       '# Intelligent Voice Agent Architecture',
-      PROJECTS_BY_SLUG['voice-agent'].diagram.summary,
-      '',
-      'Call Flow   : Twilio Webhook -> FastAPI (instant filler) -> Background Google ADK Task',
-      'Routing     : Root Dispatcher -> Billing / Technical Support / Escalation Agents',
-      'Learning    : 5 Call States -> +10/-50 Reward Scoring -> LLM Self-Reflection -> Runtime Rules',
+      'Voice   : Twilio Webhook -> FastAPI (instant filler) -> Google ADK Background Task',
+      'Routing : Root Dispatcher -> Billing / Tech Support / Escalation Agents',
+      'Feedback: 5 Call States -> +10/-50 Reward -> LLM Self-Reflection -> Runtime Rules',
     ],
   },
   '/projects/voice-agent/decisions.md': {
     kind: 'file',
     name: 'decisions.md',
     path: '/projects/voice-agent/decisions.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 480,
     section: 'projects',
     projectSlug: 'voice-agent',
     read: () =>
-      PROJECTS_BY_SLUG['voice-agent'].decisions.flatMap((d) => [
-        `## ${d.title}`,
-        `Chosen      : ${d.chosen}`,
-        `Alternatives: ${d.alternatives}`,
-        `Trade-offs  : ${d.tradeOffs}`,
-        '',
-      ]),
+      PROJECTS_BY_SLUG['voice-agent'].decisions.map((d) => `* ${d.title}: ${d.chosen}`),
   },
   '/projects/videotube.md': {
     kind: 'file',
     name: 'videotube.md',
     path: '/projects/videotube.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 640,
     section: 'projects',
     projectSlug: 'videotube',
     read: () => buildProjectFileLines('videotube'),
@@ -292,6 +303,8 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'openpulse.md',
     path: '/projects/openpulse.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 620,
     section: 'projects',
     projectSlug: 'openpulse',
     read: () => buildProjectFileLines('openpulse'),
@@ -300,6 +313,8 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'voice-agent.md',
     path: '/projects/voice-agent.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 680,
     section: 'projects',
     projectSlug: 'voice-agent',
     read: () => buildProjectFileLines('voice-agent'),
@@ -308,44 +323,44 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     kind: 'file',
     name: 'architecture.md',
     path: '/projects/architecture.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 510,
     section: 'projects',
     read: () =>
       PROJECTS.flatMap((p) => [
-        `# ${p.name}`,
-        p.architectureSummary,
-        `Nodes: ${p.diagram.nodes.map((n) => n.label).join(' -> ')}`,
-        '',
+        `# ${p.name}: ${p.diagram.nodes.map((n) => n.label).join(' -> ')}`,
       ]),
   },
   '/projects/decisions.md': {
     kind: 'file',
     name: 'decisions.md',
     path: '/projects/decisions.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 720,
     section: 'projects',
     read: () =>
       PROJECTS.flatMap((p) => [
-        `# ${p.name} — Engineering Decisions`,
-        ...p.decisions.map((d) => `- ${d.title}: ${d.chosen} (Trade-off: ${d.tradeOffs})`),
-        '',
+        `# ${p.name}`,
+        ...p.decisions.map((d) => `* ${d.title}: ${d.chosen}`),
       ]),
   },
   '/achievements.md': {
     kind: 'file',
     name: 'achievements.md',
     path: '/achievements.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 240,
     section: 'achievements',
-    read: () => [
-      '# Achievements',
-      ...ACHIEVEMENTS.map((a) => `- ${a.title} — ${a.event}${a.year ? ` (${a.year})` : ''}`),
-    ],
+    read: () => ACHIEVEMENTS.map((a) => `* ${a.title} — ${a.event}`),
   },
   '/contact.md': {
     kind: 'file',
     name: 'contact.md',
     path: '/contact.md',
+    permissions: '-rw-r--r--',
+    sizeBytes: 180,
     section: 'contact',
     read: () => [
-      '# Contact',
       `Email   : ${PROFILE.contact.email}`,
       `GitHub  : ${PROFILE.contact.github}`,
       `LinkedIn: ${PROFILE.contact.linkedin}`,
@@ -400,8 +415,10 @@ export function getVirtualNode(path: string): VirtualNode | undefined {
   return VIRTUAL_NODES[path];
 }
 
-export function listVirtualPaths(): string[] {
-  return Object.keys(VIRTUAL_NODES);
+export function getAllVirtualFiles(): VirtualFileNode[] {
+  return Object.values(VIRTUAL_NODES).filter(
+    (node): node is VirtualFileNode => node.kind === 'file',
+  );
 }
 
 export interface ExplorerTreeItem {
@@ -425,14 +442,13 @@ export function getExplorerTree(): ExplorerTreeItem[] {
         const node = VIRTUAL_NODES[childPath];
         if (!node) return null;
         if (node.kind === 'dir') {
-          // Keep top-level project folders concise in sidebar (exclude nested duplicates if .md exists)
           if (dirPath === '/projects' && ['videotube', 'openpulse', 'voice-agent'].includes(node.name)) {
             return null;
           }
           return {
             name: `${node.name}/`,
             path: node.path,
-            kind: 'dir' as const,
+            kind: 'dir',
             depth,
             section: node.section,
             projectSlug: node.projectSlug,
@@ -442,7 +458,7 @@ export function getExplorerTree(): ExplorerTreeItem[] {
         return {
           name: node.name,
           path: node.path,
-          kind: 'file' as const,
+          kind: 'file',
           depth,
           section: node.section,
           projectSlug: node.projectSlug,

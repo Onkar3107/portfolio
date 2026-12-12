@@ -7,11 +7,11 @@ import { cwdToDisplay } from '../../terminal/virtualFs';
 import { TerminalOutput } from './TerminalOutput';
 
 const SUGGESTION_CHIPS = [
-  'help',
-  'about',
-  'projects',
-  'cd projects/videotube',
-  'cat projects/openpulse.md',
+  'ls -la',
+  'tree',
+  'cat projects/videotube.md',
+  'grep -i redis',
+  'xdg-open projects/openpulse',
   'sudo hire onkar',
 ];
 
