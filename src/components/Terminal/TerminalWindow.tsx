@@ -6,15 +6,6 @@ import { autocompleteInput } from '../../terminal/autocomplete';
 import { cwdToDisplay } from '../../terminal/virtualFs';
 import { TerminalOutput } from './TerminalOutput';
 
-const SUGGESTION_CHIPS = [
-  'ls -la',
-  'tree',
-  'cat projects/videotube.md',
-  'grep -i redis',
-  'xdg-open projects/openpulse',
-  'sudo hire onkar',
-];
-
 interface TerminalWindowProps {
   variant?: 'embedded' | 'fullscreen' | 'compact';
 }
@@ -23,10 +14,13 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
   const {
     cwd,
     terminalEntries,
+    typingCommand,
+    introTypingActive,
     terminalExpanded,
     terminalMinimized,
     runCommand,
     clearTerminal,
+    skipIntroTyping,
     historyUp,
     historyDown,
     setTerminalExpanded,
@@ -48,7 +42,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
     if (el) {
       el.scrollTop = el.scrollHeight;
     }
-  }, [terminalEntries, tabSuggestions]);
+  }, [terminalEntries, typingCommand, tabSuggestions]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +90,10 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
   };
 
   const focusInput = () => {
-    inputRef.current?.focus();
+    if (introTypingActive) {
+      skipIntroTyping();
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   const isFullscreen = variant === 'fullscreen' || terminalExpanded;
@@ -167,7 +164,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
             onClick={(e) => {
               e.stopPropagation();
               clearTerminal();
-              focusInput();
+              window.setTimeout(() => inputRef.current?.focus(), 0);
             }}
             aria-label="Clear terminal output"
             title="Clear terminal (Ctrl+L)"
@@ -208,128 +205,108 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
         </div>
       </div>
 
-      {/* Terminal Body */}
+      {/* Real Linux Terminal Flow (Output + Inline Prompt starting at the top) */}
       {!terminalMinimized && (
-        <>
-          <div
-            ref={scrollContainerRef}
-            className={`custom-scrollbar overflow-y-auto px-4 py-3 space-y-3.5 font-mono ${
-              isFullscreen
-                ? 'flex-1'
-                : variant === 'compact'
-                  ? 'h-64'
-                  : 'h-[310px] sm:h-[340px]'
-            }`}
-          >
-            {terminalEntries.length === 0 && (
-              <p className="text-[12px] text-[#7F8A99]">
-                Terminal cleared. Type <span className="text-[#54E6CC]">help</span> or click a
-                command below.
-              </p>
-            )}
-
-            {terminalEntries.map((entry) => (
-              <div key={entry.id} className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[12px]">
-                  <span className="text-[#54E6CC] font-semibold">
-                    {entry.cwd === '/' ? '~' : `~${entry.cwd}`} $
-                  </span>
-                  <span className="text-[#ECEFF4]">{entry.command}</span>
-                </div>
-                <div className="pl-2 border-l border-[#252B32]">
-                  <TerminalOutput
-                    blocks={entry.blocks}
-                    onQuickCommand={(cmd) => {
-                      runCommand(cmd);
-                      focusInput();
-                    }}
-                    onResumeClick={triggerResumeDownload}
-                  />
-                </div>
+        <div
+          ref={scrollContainerRef}
+          className={`custom-scrollbar overflow-y-auto px-4 py-3.5 space-y-2.5 font-mono cursor-text rounded-b-lg ${
+            isFullscreen
+              ? 'flex-1'
+              : variant === 'compact'
+                ? 'h-72'
+                : 'h-[340px] sm:h-[370px]'
+          }`}
+        >
+          {/* Executed Entries */}
+          {terminalEntries.map((entry) => (
+            <div key={entry.id} className="space-y-1">
+              <div className="flex items-center gap-2 text-[12.5px]">
+                <span className="text-[#54E6CC] font-semibold">
+                  {entry.cwd === '/' ? '~' : `~${entry.cwd}`} $
+                </span>
+                <span className="text-[#ECEFF4]">{entry.command}</span>
               </div>
-            ))}
-
-            {tabSuggestions.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1 text-[11.5px]">
-                <span className="text-[#7F8A99]">completions:</span>
-                {tabSuggestions.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const parts = input.trimStart().split(/\s+/);
-                      const next =
-                        parts.length <= 1 && !/\s$/.test(input)
-                          ? `${s} `
-                          : `${parts.slice(0, -1).join(' ')} ${s}`;
-                      setInput(next);
-                      setTabSuggestions([]);
-                      focusInput();
-                    }}
-                    className="px-1.5 py-0.5 rounded bg-[#1B2129] text-[#54E6CC] border border-[#2B333D] hover:border-[#54E6CC]/50 cursor-pointer"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Prompt Input */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex items-center gap-2 px-4 py-2.5 border-t border-[#1E242C] bg-[#0E1216]"
-          >
-            <span className="font-mono text-[12.5px] text-[#54E6CC] font-semibold shrink-0">
-              {promptPath} $
-            </span>
-            <div className="relative flex-1 flex items-center">
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  if (tabSuggestions.length > 0) setTabSuggestions([]);
-                }}
-                onKeyDown={handleKeyDown}
-                aria-label="Terminal command input"
-                placeholder="type a command.. (try 'help')"
-                spellCheck={false}
-                autoCapitalize="none"
-                autoComplete="off"
-                autoCorrect="off"
-                className="w-full bg-transparent font-mono text-[12.5px] text-[#ECEFF4] placeholder:text-[#657080] focus:outline-none caret-[#54E6CC]"
-              />
-              {!input && (
-                <span
-                  aria-hidden="true"
-                  className="terminal-cursor pointer-events-none ml-1 inline-block w-2 h-4 bg-[#54E6CC]/80"
+              <div className="pl-2">
+                <TerminalOutput
+                  blocks={entry.blocks}
+                  onQuickCommand={(cmd) => {
+                    runCommand(cmd);
+                    window.setTimeout(() => inputRef.current?.focus(), 0);
+                  }}
+                  onResumeClick={triggerResumeDownload}
                 />
-              )}
+              </div>
             </div>
-          </form>
+          ))}
 
-          {/* Clickable Quick Command Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 px-3.5 py-2 border-t border-[#1D222A] bg-[#11151B] rounded-b-lg">
-            <span className="text-[10.5px] font-mono text-[#6C7685] mr-1">try:</span>
-            {SUGGESTION_CHIPS.map((cmd) => (
-              <button
-                key={cmd}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  runCommand(cmd);
-                  focusInput();
-                }}
-                className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#252B32] bg-[#161B22] text-[#98A2B3] hover:text-[#54E6CC] hover:border-[#54E6CC]/45 transition-colors cursor-pointer"
-              >
-                {cmd}
-              </button>
-            ))}
-          </div>
-        </>
+          {/* Auto-typing Prompt OR Live Interactive Inline Prompt */}
+          {typingCommand !== null ? (
+            <div className="flex items-center gap-2 text-[12.5px]">
+              <span className="text-[#54E6CC] font-semibold shrink-0">{promptPath} $</span>
+              <span className="text-[#ECEFF4]">{typingCommand}</span>
+              <span
+                aria-hidden="true"
+                className="terminal-cursor inline-block w-2 h-4 bg-[#54E6CC]/85"
+              />
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex items-center gap-2">
+              <span className="font-mono text-[12.5px] text-[#54E6CC] font-semibold shrink-0">
+                {promptPath} $
+              </span>
+              <div className="relative flex-1 flex items-center">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (tabSuggestions.length > 0) setTabSuggestions([]);
+                  }}
+                  onKeyDown={handleKeyDown}
+                  aria-label="Terminal command input"
+                  placeholder=""
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  className="w-full bg-transparent font-mono text-[12.5px] text-[#ECEFF4] focus:outline-none caret-[#54E6CC]"
+                />
+                {!input && (
+                  <span
+                    aria-hidden="true"
+                    className="terminal-cursor pointer-events-none absolute left-0 inline-block w-2 h-4 bg-[#54E6CC]/80"
+                  />
+                )}
+              </div>
+            </form>
+          )}
+
+          {tabSuggestions.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1 text-[11.5px]">
+              {tabSuggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const parts = input.trimStart().split(/\s+/);
+                    const next =
+                      parts.length <= 1 && !/\s$/.test(input)
+                        ? `${s} `
+                        : `${parts.slice(0, -1).join(' ')} ${s}`;
+                    setInput(next);
+                    setTabSuggestions([]);
+                    window.setTimeout(() => inputRef.current?.focus(), 0);
+                  }}
+                  className="px-1.5 py-0.5 rounded bg-[#1B2129] text-[#54E6CC] border border-[#2B333D] hover:border-[#54E6CC]/50 cursor-pointer"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </section>
   );

@@ -3,28 +3,24 @@ import {
   Activity,
   ArrowLeft,
   Cpu,
-  GitBranch,
   Github,
   Layers,
-  Play,
   ShieldCheck,
   Terminal as TerminalIcon,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { PROJECTS, PROJECTS_BY_SLUG } from '../../data/projects';
-import type { ApiExample, ProjectSlug } from '../../types/portfolio';
+import type { ProjectSlug } from '../../types/portfolio';
 import { ArchitectureDiagram } from '../ArchitectureDiagram/ArchitectureDiagram';
 import { TerminalWindow } from '../Terminal/TerminalWindow';
 
-type InspectorTab = 'overview' | 'architecture' | 'decisions' | 'performance' | 'api' | 'milestones';
+type InspectorTab = 'overview' | 'architecture' | 'decisions' | 'performance';
 
 const TABS: { id: InspectorTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'decisions', label: 'Decisions' },
   { id: 'performance', label: 'Metrics & htop' },
-  { id: 'api', label: 'API Playground' },
-  { id: 'milestones', label: 'Milestones' },
 ];
 
 export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
@@ -32,18 +28,7 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
   const { selectProject, runCommand } = usePortfolio();
 
   const [activeTab, setActiveTab] = useState<InspectorTab>('overview');
-  const [selectedApiId, setSelectedApiId] = useState<string>(project.apiExamples[0]?.id ?? '');
-  const [simulatedResponse, setSimulatedResponse] = useState<ApiExample | null>(null);
   const [showDockedTerminal, setShowDockedTerminal] = useState<boolean>(true);
-
-  const currentApiExample =
-    project.apiExamples.find((ex) => ex.id === selectedApiId) ?? project.apiExamples[0];
-
-  const handleRunSimulation = () => {
-    if (currentApiExample) {
-      setSimulatedResponse(currentApiExample);
-    }
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -74,8 +59,6 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
               type="button"
               onClick={() => {
                 selectProject(p.slug);
-                setSimulatedResponse(null);
-                setSelectedApiId(p.apiExamples[0]?.id ?? '');
               }}
               className={`font-mono text-xs px-3 py-1.5 rounded border transition cursor-pointer ${
                 p.slug === project.slug
@@ -325,122 +308,6 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                   <p className="text-[11px] text-[#6C7685] pt-1 border-t border-[#1A1F26]">
                     {project.systemMetadata.dataSourceNote}
                   </p>
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'api' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#FBBF24]/35 bg-[#FBBF24]/10 px-3 py-2 text-xs font-mono text-[#FCD34D]">
-                  <span>SIMULATION MODE — Illustrative fixtures only (no live backend server)</span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.apiExamples.map((ex) => (
-                    <button
-                      key={ex.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedApiId(ex.id);
-                        setSimulatedResponse(null);
-                      }}
-                      className={`px-3 py-1.5 rounded border font-mono text-xs transition cursor-pointer ${
-                        currentApiExample?.id === ex.id
-                          ? 'border-[#54E6CC] bg-[#54E6CC]/15 text-[#54E6CC]'
-                          : 'border-[#252B32] bg-[#0D1014] text-[#98A2B3] hover:text-[#ECEFF4]'
-                      }`}
-                    >
-                      <span className="font-semibold mr-1.5">{ex.method}</span>
-                      <span>{ex.path}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {currentApiExample && (
-                  <div className="rounded-lg border border-[#252B32] bg-[#0D1014] p-4 space-y-4 font-mono text-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-semibold text-[#ECEFF4]">
-                          {currentApiExample.title}
-                        </h3>
-                        <p className="text-[#8B95A5] font-sans text-xs mt-0.5">
-                          {currentApiExample.description}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRunSimulation}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#54E6CC] text-[#0B0D0F] font-semibold hover:brightness-105 transition self-start cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Simulate Request</span>
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <span className="text-[11px] text-[#7F8A99]">REQUEST HEADERS</span>
-                        <pre className="p-2.5 rounded border border-[#252B32] bg-[#12161B] text-[#D6DCE5] overflow-x-auto">
-                          {JSON.stringify(currentApiExample.requestHeaders, null, 2)}
-                        </pre>
-                      </div>
-                      {currentApiExample.requestBody && (
-                        <div className="space-y-1">
-                          <span className="text-[11px] text-[#7F8A99]">REQUEST BODY</span>
-                          <pre className="p-2.5 rounded border border-[#252B32] bg-[#12161B] text-[#D6DCE5] overflow-x-auto">
-                            {JSON.stringify(currentApiExample.requestBody, null, 2)}
-                          </pre>
-                        </div>
-                      )}
-                    </div>
-
-                    {simulatedResponse && (
-                      <div className="space-y-2 pt-3 border-t border-[#252B32]">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#54E6CC]">
-                            SIMULATED RESPONSE: {simulatedResponse.responseStatus}{' '}
-                            {simulatedResponse.responseStatusText}
-                          </span>
-                          <span className="text-[10.5px] text-[#7F8A99]">static fixture</span>
-                        </div>
-                        <pre className="p-3 rounded border border-[#54E6CC]/30 bg-[#12161B] text-[#ECEFF4] overflow-x-auto">
-                          {JSON.stringify(simulatedResponse.responseBody, null, 2)}
-                        </pre>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === 'milestones' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC] inline-flex items-center gap-1.5">
-                    <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Engineering Milestones (git log --oneline style)</span>
-                  </h2>
-                  <span className="font-mono text-[10.5px] text-[#7F8A99]">
-                    curated project milestones
-                  </span>
-                </div>
-
-                <div className="space-y-2 font-mono text-xs">
-                  {project.milestones.map((m) => (
-                    <div
-                      key={m.hash}
-                      className="rounded border border-[#252B32] bg-[#0D1014] p-3 space-y-1"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[#FBBF24]">{m.hash}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#161C24] text-[#54E6CC] text-[10.5px]">
-                          {m.scope}
-                        </span>
-                        <span className="text-[#ECEFF4] font-semibold">{m.message}</span>
-                      </div>
-                      <p className="text-[#98A2B3] font-sans text-xs pl-1">{m.detail}</p>
-                    </div>
-                  ))}
                 </div>
               </div>
             )}

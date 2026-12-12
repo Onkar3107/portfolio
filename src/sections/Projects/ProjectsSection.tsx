@@ -16,7 +16,7 @@ export const ProjectsSection: React.FC = () => {
         index="03"
         slug="projects"
         title="Projects"
-        subtitle="Click Case Study on any project for architecture diagrams, engineering trade-offs, and API simulation."
+        subtitle="Click Case Study on any project for architecture diagrams, engineering trade-offs, and system metrics."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

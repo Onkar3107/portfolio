@@ -54,6 +54,20 @@ describe('Linux-native command execution & virtual FS', () => {
   });
 
   it('keeps cat inline in the terminal without redirecting or scrolling away', () => {
+    const catAboutTxt = executeTerminalCommand('cat about.txt', { cwd: '/', history: [] });
+    expect(catAboutTxt?.blocks.some((b) => b.type === 'text' && b.text.includes('WCE Sangli'))).toBe(
+      true,
+    );
+    expect(catAboutTxt?.sideEffect).toBeUndefined();
+
+    const catHelpTxt = executeTerminalCommand('cat help.txt', { cwd: '/', history: [] });
+    expect(
+      catHelpTxt?.blocks.some(
+        (b) => b.type === 'text' && b.tone === 'warning' && b.text.includes('help'),
+      ),
+    ).toBe(true);
+    expect(catHelpTxt?.sideEffect).toBeUndefined();
+
     const catOpenPulse = executeTerminalCommand('cat projects/openpulse.md', {
       cwd: '/',
       history: [],

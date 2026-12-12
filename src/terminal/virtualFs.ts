@@ -50,7 +50,9 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
     section: 'home',
     children: [
       'README.md',
+      'about.txt',
       'about.md',
+      'help.txt',
       'skills.json',
       'education.md',
       'experience',
@@ -71,6 +73,29 @@ const VIRTUAL_NODES: Record<string, VirtualNode> = {
       `${PROFILE.role} — ${PROFILE.education.institution}`,
       '',
       'Try: ls -la | tree | cat projects/videotube.md | grep -i redis | xdg-open projects/openpulse',
+    ],
+  },
+  '/about.txt': {
+    kind: 'file',
+    name: 'about.txt',
+    path: '/about.txt',
+    permissions: '-rw-r--r--',
+    sizeBytes: 142,
+    section: 'about',
+    read: () => [
+      'CS undergrad @ WCE Sangli (2027, 8.6 CGPA).',
+      'Building fast Node/Python APIs, Redis async pipelines, and multi-agent AI systems.',
+    ],
+  },
+  '/help.txt': {
+    kind: 'file',
+    name: 'help.txt',
+    path: '/help.txt',
+    permissions: '-rw-r--r--',
+    sizeBytes: 118,
+    section: 'home',
+    read: () => [
+      '[notice] Run "help" to list all available Linux commands in this workspace.',
     ],
   },
   '/about.md': {

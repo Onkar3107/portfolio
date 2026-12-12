@@ -1,7 +1,7 @@
 import type { InterfaceMode, ProjectSlug, SectionId } from '../types/portfolio';
 
 export type TerminalOutputBlock =
-  | { type: 'text'; text: string; tone?: 'default' | 'muted' | 'accent' | 'success' }
+  | { type: 'text'; text: string; tone?: 'default' | 'muted' | 'accent' | 'success' | 'warning' }
   | { type: 'list'; title?: string; items: string[] }
   | {
       type: 'table';

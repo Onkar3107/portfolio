@@ -19,10 +19,12 @@ describe('Portfolio UI & Terminal Synchronization', () => {
     expect(screen.getByText(/Vardaan — CSR Management Portal/i)).toBeInTheDocument();
   });
 
-  it('keeps cat inline in terminal and navigates only on explicit xdg-open', async () => {
+  it('runs initial terminal commands (whoami, about.txt, help.txt), keeps cat inline, and opens Project Inspector without API Playground or Milestones', async () => {
     window.history.pushState({}, '', '/');
     const user = userEvent.setup();
     render(<App />);
+
+    expect(screen.getByText(/\[notice\] Run "help" to list all available Linux commands/i)).toBeInTheDocument();
 
     const termInput = screen.getByLabelText('Terminal command input');
     await user.type(termInput, 'cat projects/videotube.md{Enter}');
@@ -37,10 +39,12 @@ describe('Portfolio UI & Terminal Synchronization', () => {
       expect(screen.getByRole('heading', { name: 'VideoTube Backend' })).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('tab', { name: 'API Playground' }));
-    expect(screen.getByText(/SIMULATION MODE/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Simulate Request/i }));
-    expect(screen.getByText(/SIMULATED RESPONSE: 202 Accepted/i)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Architecture' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Decisions' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Metrics & htop' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'API Playground' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Milestones' })).not.toBeInTheDocument();
   });
 
   it('switches to Recruiter View and toggles back cleanly', async () => {

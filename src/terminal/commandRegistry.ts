@@ -320,7 +320,11 @@ export const COMMANDS: CommandDefinition[] = [
         blocks: node.read().map((line) => ({
           type: 'text' as const,
           text: line || ' ',
-          tone: line.startsWith('#') ? ('accent' as const) : ('default' as const),
+          tone: line.startsWith('#')
+            ? ('accent' as const)
+            : line.startsWith('[notice]')
+              ? ('warning' as const)
+              : ('default' as const),
         })),
       };
     },
@@ -434,7 +438,9 @@ export const COMMANDS: CommandDefinition[] = [
       const allPaths = [
         '~/',
         '~/README.md',
+        '~/about.txt',
         '~/about.md',
+        '~/help.txt',
         '~/skills.json',
         '~/education.md',
         '~/achievements.md',

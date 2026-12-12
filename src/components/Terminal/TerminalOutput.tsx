@@ -35,9 +35,11 @@ export const TerminalOutput: React.FC<TerminalOutputProps> = ({
                 ? 'text-[#54E6CC] font-medium'
                 : block.tone === 'success'
                   ? 'text-emerald-400'
-                  : block.tone === 'muted'
-                    ? 'text-[#7F8A99]'
-                    : 'text-[#D6DCE5]';
+                  : block.tone === 'warning'
+                    ? 'text-[#FBBF24]'
+                    : block.tone === 'muted'
+                      ? 'text-[#7F8A99]'
+                      : 'text-[#D6DCE5]';
             return (
               <p key={idx} className={`whitespace-pre-wrap break-words ${toneClass}`}>
                 {block.text}

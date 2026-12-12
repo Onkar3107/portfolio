@@ -15,6 +15,7 @@ import type { InterfaceMode, ProjectSlug, SectionId } from '../types/portfolio';
 const PROJECT_ROUTE_PREFIX = '/projects/';
 const VALID_SLUGS: ProjectSlug[] = ['videotube', 'openpulse', 'voice-agent'];
 const BOOT_SESSION_KEY = 'onkar_portfolio_boot_seen';
+const INTRO_COMMANDS = ['whoami', 'cat about.txt', 'cat help.txt'] as const;
 
 function parseSlugFromPath(pathname: string): ProjectSlug | null {
   if (!pathname.startsWith(PROJECT_ROUTE_PREFIX)) return null;
@@ -32,6 +33,19 @@ function getInitialBootComplete(): boolean {
   }
 }
 
+function buildIntroEntriesImmediate(): TerminalEntry[] {
+  return INTRO_COMMANDS.map((cmd, idx) => {
+    const res = executeTerminalCommand(cmd, { cwd: '/', history: [] });
+    return {
+      id: `intro-${idx}`,
+      command: cmd,
+      cwd: '/',
+      blocks: res?.blocks ?? [],
+      timestamp: 'init',
+    };
+  });
+}
+
 interface PortfolioContextValue {
   activeSection: SectionId;
   selectedProjectId: ProjectSlug | null;
@@ -46,6 +60,8 @@ interface PortfolioContextValue {
   resumeModalOpen: boolean;
   bootComplete: boolean;
   terminalEntries: TerminalEntry[];
+  typingCommand: string | null;
+  introTypingActive: boolean;
   historyState: CommandHistoryState;
   setActiveSection: (section: SectionId) => void;
   navigateToSection: (section: SectionId) => void;
@@ -61,6 +77,7 @@ interface PortfolioContextValue {
   setResumeModalOpen: (open: boolean) => void;
   triggerResumeDownload: () => void;
   skipBoot: () => void;
+  skipIntroTyping: () => void;
   runCommand: (rawInput: string) => void;
   clearTerminal: () => void;
   historyUp: (currentInput: string) => string;
@@ -71,36 +88,13 @@ interface PortfolioContextValue {
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
-const WELCOME_ENTRIES: TerminalEntry[] = [
-  {
-    id: 'welcome-help',
-    command: 'help',
-    cwd: '/',
-    timestamp: 'init',
-    blocks: [
-      {
-        type: 'table',
-        headers: ['Command', 'Action'],
-        rows: [
-          ['ls -la', 'list workspace files & directories'],
-          ['tree', 'inspect virtual home directory tree'],
-          ['cat about.md', 'read file inline (stays in terminal)'],
-          ['cat projects/videotube.md', 'read VideoTube summary inline'],
-          ['grep -i redis', 'search across portfolio files'],
-          ['htop', 'inspect projects & metrics summary'],
-          ['xdg-open projects/openpulse', 'open Project Case Study UI'],
-          ['xdg-open resume', 'download resume PDF'],
-          ['sudo hire onkar', 'jump to contact channels'],
-          ['clear', 'clear the terminal'],
-        ],
-      },
-    ],
-  },
-];
-
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const [activeSection, setActiveSection] = useState<SectionId>('home');
   const [selectedProjectId, setSelectedProjectId] = useState<ProjectSlug | null>(() =>
@@ -119,10 +113,16 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState<boolean>(false);
   const [resumeModalOpen, setResumeModalOpen] = useState<boolean>(false);
   const [bootComplete, setBootComplete] = useState<boolean>(getInitialBootComplete);
-  const [terminalEntries, setTerminalEntries] = useState<TerminalEntry[]>(WELCOME_ENTRIES);
+
+  const [terminalEntries, setTerminalEntries] = useState<TerminalEntry[]>(() =>
+    prefersReducedMotion ? buildIntroEntriesImmediate() : [],
+  );
+  const [typingCommand, setTypingCommand] = useState<string | null>(null);
+  const [introTypingActive, setIntroTypingActive] = useState<boolean>(() => !prefersReducedMotion);
   const [historyState, setHistoryState] = useState<CommandHistoryState>(() => createHistoryState([]));
 
   const scrollTargetRef = useRef<SectionId | null>(null);
+  const introCancelledRef = useRef<boolean>(false);
 
   const skipBoot = useCallback(() => {
     setBootComplete(true);
@@ -132,6 +132,77 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       // ignore storage failure in restricted environments
     }
   }, []);
+
+  const skipIntroTyping = useCallback(() => {
+    if (!introTypingActive) return;
+    introCancelledRef.current = true;
+    setTypingCommand(null);
+    setIntroTypingActive(false);
+    setTerminalEntries((prev) => (prev.length === 0 ? buildIntroEntriesImmediate() : prev));
+  }, [introTypingActive]);
+
+  // Sequential typing effect for whoami -> cat about.txt -> cat help.txt on initial load
+  useEffect(() => {
+    if (prefersReducedMotion || introCancelledRef.current) {
+      setIntroTypingActive(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timers: number[] = [];
+
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const id = window.setTimeout(resolve, ms);
+        timers.push(id);
+      });
+
+    const runSequence = async () => {
+      await wait(220);
+
+      for (let i = 0; i < INTRO_COMMANDS.length; i += 1) {
+        if (cancelled || introCancelledRef.current) return;
+        const cmd = INTRO_COMMANDS[i];
+
+        for (let c = 1; c <= cmd.length; c += 1) {
+          if (cancelled || introCancelledRef.current) return;
+          setTypingCommand(cmd.slice(0, c));
+          await wait(34);
+        }
+
+        await wait(200);
+        if (cancelled || introCancelledRef.current) return;
+
+        const res = executeTerminalCommand(cmd, { cwd: '/', history: [] });
+        setTypingCommand(null);
+        setTerminalEntries((prev) => [
+          ...prev,
+          {
+            id: `intro-${i}-${Date.now()}`,
+            command: cmd,
+            cwd: '/',
+            blocks: res?.blocks ?? [],
+            timestamp: 'init',
+          },
+        ]);
+
+        if (i < INTRO_COMMANDS.length - 1) {
+          await wait(240);
+        }
+      }
+
+      if (!cancelled && !introCancelledRef.current) {
+        setIntroTypingActive(false);
+      }
+    };
+
+    void runSequence();
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [prefersReducedMotion]);
 
   // Auto-finish brief boot sequence (~1.3s)
   useEffect(() => {
@@ -229,6 +300,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const clearTerminal = useCallback(() => {
+    introCancelledRef.current = true;
+    setTypingCommand(null);
+    setIntroTypingActive(false);
     setTerminalEntries([]);
   }, []);
 
@@ -244,6 +318,12 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     (rawInput: string) => {
       const trimmed = rawInput.trim();
       if (!trimmed) return;
+
+      if (introTypingActive) {
+        introCancelledRef.current = true;
+        setTypingCommand(null);
+        setIntroTypingActive(false);
+      }
 
       const nextHistory = pushHistory(historyState, trimmed);
       setHistoryState(nextHistory);
@@ -306,7 +386,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         window.open(fx.openExternal, '_blank', 'noopener,noreferrer');
       }
     },
-    [cwd, historyState, navigate, navigateToSection, selectProject, triggerResumeDownload],
+    [cwd, historyState, introTypingActive, navigate, navigateToSection, selectProject, triggerResumeDownload],
   );
 
   const historyUp = useCallback(
@@ -336,7 +416,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (opts.section) {
         navigateToSection(opts.section);
       }
-      if (opts.path.endsWith('.md') || opts.path.endsWith('.json')) {
+      if (opts.path.endsWith('.md') || opts.path.endsWith('.json') || opts.path.endsWith('.txt')) {
         const cleanPath = opts.path.startsWith('/') ? opts.path.slice(1) : opts.path;
         runCommand(`cat ${cleanPath}`);
       }
@@ -391,6 +471,8 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       resumeModalOpen,
       bootComplete,
       terminalEntries,
+      typingCommand,
+      introTypingActive,
       historyState,
       setActiveSection,
       navigateToSection,
@@ -406,6 +488,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setResumeModalOpen,
       triggerResumeDownload,
       skipBoot,
+      skipIntroTyping,
       runCommand,
       clearTerminal,
       historyUp,
@@ -427,12 +510,15 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       resumeModalOpen,
       bootComplete,
       terminalEntries,
+      typingCommand,
+      introTypingActive,
       historyState,
       navigateToSection,
       selectProject,
       toggleTerminal,
       triggerResumeDownload,
       skipBoot,
+      skipIntroTyping,
       runCommand,
       clearTerminal,
       historyUp,
