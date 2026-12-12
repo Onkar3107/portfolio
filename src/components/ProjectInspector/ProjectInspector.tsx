@@ -275,15 +275,12 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                   </div>
                 </div>
 
-                {/* htop-inspired static metadata monitor */}
+                {/* htop-inspired project specification block */}
                 <div className="rounded-lg border border-[#1F2940] bg-[#0A0E1A] p-4 font-mono text-xs space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2940] pb-2">
                     <span className="inline-flex items-center gap-1.5 text-[#7AA2F7]">
                       <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>htop — Static Project Metadata</span>
-                    </span>
-                    <span className="text-[10.5px] text-[#7E8CAD]">
-                      live telemetry unavailable (no fabricated CPU/RAM/uptime)
+                      <span>htop — Project Environment</span>
                     </span>
                   </div>
 
@@ -305,9 +302,6 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                       <dd className="text-[#E6EDF7]">{project.systemMetadata.containerization}</dd>
                     </div>
                   </dl>
-                  <p className="text-[11px] text-[#6C7685] pt-1 border-t border-[#1A2338]">
-                    {project.systemMetadata.dataSourceNote}
-                  </p>
                 </div>
               </div>
             )}
