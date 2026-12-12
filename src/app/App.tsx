@@ -70,7 +70,7 @@ const HomePage: React.FC = () => {
     return (
       <Suspense
         fallback={
-          <div className="max-w-5xl mx-auto px-4 py-16 font-mono text-xs text-[#7F8A99]">
+          <div className="max-w-5xl mx-auto px-4 py-16 font-mono text-xs text-[#7E8CAD]">
             Loading Recruiter View...
           </div>
         }
@@ -101,7 +101,7 @@ const ProjectRoutePage: React.FC = () => {
     return (
       <Suspense
         fallback={
-          <div className="max-w-5xl mx-auto px-4 py-16 font-mono text-xs text-[#7F8A99]">
+          <div className="max-w-5xl mx-auto px-4 py-16 font-mono text-xs text-[#7E8CAD]">
             Loading Recruiter View...
           </div>
         }
@@ -119,7 +119,7 @@ const ProjectRoutePage: React.FC = () => {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 py-16 font-mono text-xs text-[#7F8A99]">
+        <div className="max-w-7xl mx-auto px-4 py-16 font-mono text-xs text-[#7E8CAD]">
           Loading Project Inspector...
         </div>
       }
@@ -133,11 +133,11 @@ export const AppShell: React.FC = () => {
   const { interfaceMode } = usePortfolio();
 
   return (
-    <div className="relative min-h-screen bg-[#0B0D0F] text-[#ECEFF4] flex flex-col">
+    <div className="relative min-h-screen bg-[#0A0E1A] text-[#E6EDF7] flex flex-col">
       <AmbientBackground />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-[#54E6CC] focus:text-[#0B0D0F] font-mono text-xs font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-[#7AA2F7] focus:text-[#0A0E1A] font-mono text-xs font-semibold"
       >
         Skip to content
       </a>

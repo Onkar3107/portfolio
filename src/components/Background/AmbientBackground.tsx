@@ -7,7 +7,7 @@ interface Particle {
   vy: number;
   radius: number;
   alpha: number;
-  isMint: boolean;
+  accent: 'blue' | 'violet' | 'white';
 }
 
 export const AmbientBackground: React.FC = () => {
@@ -47,7 +47,7 @@ export const AmbientBackground: React.FC = () => {
       vy: (Math.random() - 0.5) * 0.16 - 0.04,
       radius: Math.random() * 1.4 + 0.5,
       alpha: Math.random() * 0.45 + 0.15,
-      isMint: idx % 5 === 0,
+      accent: idx % 6 === 0 ? 'blue' : idx % 6 === 3 ? 'violet' : 'white',
     }));
 
     const drawFrame = () => {
@@ -55,9 +55,12 @@ export const AmbientBackground: React.FC = () => {
       for (const p of particles) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.isMint
-          ? `rgba(84, 230, 204, ${p.alpha})`
-          : `rgba(236, 239, 244, ${p.alpha * 0.7})`;
+        ctx.fillStyle =
+          p.accent === 'blue'
+            ? `rgba(122, 162, 247, ${p.alpha})`
+            : p.accent === 'violet'
+              ? `rgba(187, 154, 247, ${p.alpha})`
+              : `rgba(230, 237, 247, ${p.alpha * 0.65})`;
         ctx.fill();
       }
     };
@@ -84,7 +87,7 @@ export const AmbientBackground: React.FC = () => {
 
     const handlePointerMove = (e: MouseEvent) => {
       if (spotlightRef.current) {
-        spotlightRef.current.style.background = `radial-gradient(520px circle at ${e.clientX}px ${e.clientY}px, rgba(84, 230, 204, 0.065), transparent 65%)`;
+        spotlightRef.current.style.background = `radial-gradient(520px circle at ${e.clientX}px ${e.clientY}px, rgba(122, 162, 247, 0.075), transparent 65%)`;
       }
     };
 
@@ -106,22 +109,22 @@ export const AmbientBackground: React.FC = () => {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(122, 162, 247, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(122, 162, 247, 0.03) 1px, transparent 1px)',
           backgroundSize: '44px 44px',
         }}
       />
 
-      {/* Restrained ambient orbs matching the reference aesthetic */}
+      {/* Tokyo Night ambient orbs */}
       <div
         className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl opacity-30"
         style={{
-          background: 'radial-gradient(circle, rgba(212, 165, 92, 0.22), transparent 70%)',
+          background: 'radial-gradient(circle, rgba(187, 154, 247, 0.22), transparent 70%)',
         }}
       />
       <div
         className="absolute -top-20 -right-16 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-30"
         style={{
-          background: 'radial-gradient(circle, rgba(84, 230, 204, 0.16), transparent 70%)',
+          background: 'radial-gradient(circle, rgba(122, 162, 247, 0.22), transparent 70%)',
         }}
       />
 

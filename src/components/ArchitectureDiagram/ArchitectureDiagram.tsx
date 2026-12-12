@@ -9,7 +9,7 @@ interface ArchitectureDiagramProps {
 
 const LAYER_COLORS: Record<DiagramNode['layer'], { border: string; badge: string }> = {
   client: { border: '#60A5FA', badge: 'CLIENT' },
-  api: { border: '#54E6CC', badge: 'API / CORE' },
+  api: { border: '#7AA2F7', badge: 'API / CORE' },
   async: { border: '#FBBF24', badge: 'ASYNC / CACHE' },
   data: { border: '#A78BFA', badge: 'STORAGE' },
   ai: { border: '#34D399', badge: 'AI / RAG' },
@@ -30,9 +30,9 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-[#B8C0CC] leading-relaxed">{summary}</p>
+      <p className="text-sm text-[#B4C0DB] leading-relaxed">{summary}</p>
 
-      <div className="rounded-lg border border-[#252B32] bg-[#0B0D0F] p-3 overflow-x-auto">
+      <div className="rounded-lg border border-[#1F2940] bg-[#0A0E1A] p-3 overflow-x-auto">
         <svg
           viewBox="0 0 740 255"
           className="w-full min-w-[620px] h-auto select-none"
@@ -48,7 +48,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
               refY="3.5"
               orient="auto"
             >
-              <polygon points="0 0, 8 3.5, 0 7" fill="#54E6CC" />
+              <polygon points="0 0, 8 3.5, 0 7" fill="#7AA2F7" />
             </marker>
             <marker
               id="arch-arrow-dashed"
@@ -95,7 +95,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                   y1={startY}
                   x2={endX}
                   y2={endY}
-                  stroke={edge.dashed ? '#FBBF24' : '#54E6CC'}
+                  stroke={edge.dashed ? '#FBBF24' : '#7AA2F7'}
                   strokeOpacity={0.65}
                   strokeWidth={1.6}
                   strokeDasharray={edge.dashed ? '5 4' : undefined}
@@ -105,7 +105,7 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                   x={midX}
                   y={midY}
                   textAnchor="middle"
-                  fill="#98A2B3"
+                  fill="#9AA7C7"
                   fontSize="10"
                   fontFamily="JetBrains Mono, monospace"
                 >
@@ -140,14 +140,14 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
                   width={NODE_WIDTH}
                   height={NODE_HEIGHT}
                   rx={6}
-                  fill={isSelected ? '#171E26' : '#12161B'}
-                  stroke={isSelected ? '#54E6CC' : style.border}
+                  fill={isSelected ? '#171E26' : '#101626'}
+                  stroke={isSelected ? '#7AA2F7' : style.border}
                   strokeWidth={isSelected ? 2 : 1.2}
                 />
                 <text
                   x={10}
                   y={21}
-                  fill="#ECEFF4"
+                  fill="#E6EDF7"
                   fontSize="12"
                   fontWeight="600"
                   fontFamily="Inter, sans-serif"
@@ -171,16 +171,16 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
 
       {/* Selected Node Inspector Card */}
       {selectedNode && (
-        <div className="rounded-lg border border-[#252B32] bg-[#0E1217] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-lg border border-[#1F2940] bg-[#0C1222] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[#161C24] border border-[#252B32] text-[#54E6CC]">
+              <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[#161C24] border border-[#1F2940] text-[#7AA2F7]">
                 {LAYER_COLORS[selectedNode.layer].badge}
               </span>
-              <span className="font-semibold text-sm text-[#ECEFF4]">{selectedNode.label}</span>
-              <span className="font-mono text-xs text-[#7F8A99]">({selectedNode.role})</span>
+              <span className="font-semibold text-sm text-[#E6EDF7]">{selectedNode.label}</span>
+              <span className="font-mono text-xs text-[#7E8CAD]">({selectedNode.role})</span>
             </div>
-            <p className="text-xs sm:text-sm text-[#B8C0CC]">{selectedNode.detail}</p>
+            <p className="text-xs sm:text-sm text-[#B4C0DB]">{selectedNode.detail}</p>
           </div>
           <span className="font-mono text-[11px] text-[#6C7685] shrink-0">
             Click any node to inspect
@@ -188,9 +188,9 @@ export const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#7F8A99]">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#7E8CAD]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-[#54E6CC]" aria-hidden="true" />
+          <span className="w-4 h-0.5 bg-[#7AA2F7]" aria-hidden="true" />
           Synchronous / Direct Flow
         </span>
         <span className="inline-flex items-center gap-1.5">

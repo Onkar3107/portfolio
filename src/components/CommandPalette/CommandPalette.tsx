@@ -234,12 +234,12 @@ export const CommandPalette: React.FC = () => {
       onClick={() => setCommandPaletteOpen(false)}
     >
       <div
-        className="w-full max-w-xl rounded-lg border border-[#2F3742] bg-[#12161B] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-lg border border-[#2B3959] bg-[#101626] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#252B32]">
-          <Search className="w-4 h-4 text-[#54E6CC] shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#1F2940]">
+          <Search className="w-4 h-4 text-[#7AA2F7] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -247,13 +247,13 @@ export const CommandPalette: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search sections, projects, skills, or commands..."
             aria-label="Search command palette"
-            className="w-full bg-transparent font-mono text-sm text-[#ECEFF4] placeholder:text-[#657080] focus:outline-none"
+            className="w-full bg-transparent font-mono text-sm text-[#E6EDF7] placeholder:text-[#657080] focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(false)}
             aria-label="Close command palette"
-            className="p-1 rounded text-[#7F8A99] hover:text-[#ECEFF4] cursor-pointer"
+            className="p-1 rounded text-[#7E8CAD] hover:text-[#E6EDF7] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -261,7 +261,7 @@ export const CommandPalette: React.FC = () => {
 
         <div className="custom-scrollbar max-h-80 overflow-y-auto p-2 space-y-1">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center font-mono text-xs text-[#7F8A99]">
+            <div className="py-8 text-center font-mono text-xs text-[#7E8CAD]">
               No matching portfolio items or commands.
             </div>
           ) : (
@@ -274,25 +274,25 @@ export const CommandPalette: React.FC = () => {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={item.onSelect}
                   className={`w-full text-left px-3 py-2 rounded flex items-center justify-between gap-3 transition cursor-pointer ${
-                    active ? 'bg-[#1A212B] border border-[#54E6CC]/40' : 'border border-transparent'
+                    active ? 'bg-[#1A212B] border border-[#7AA2F7]/40' : 'border border-transparent'
                   }`}
                 >
                   <div className="min-w-0 flex items-center gap-2.5">
                     {item.group === 'Terminal Commands' ? (
-                      <Terminal className="w-3.5 h-3.5 text-[#54E6CC] shrink-0" />
+                      <Terminal className="w-3.5 h-3.5 text-[#7AA2F7] shrink-0" />
                     ) : item.group === 'Projects' ? (
-                      <FileCode2 className="w-3.5 h-3.5 text-[#54E6CC] shrink-0" />
+                      <FileCode2 className="w-3.5 h-3.5 text-[#7AA2F7] shrink-0" />
                     ) : (
-                      <Command className="w-3.5 h-3.5 text-[#7F8A99] shrink-0" />
+                      <Command className="w-3.5 h-3.5 text-[#7E8CAD] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="font-mono text-xs text-[#ECEFF4] truncate">{item.label}</div>
+                      <div className="font-mono text-xs text-[#E6EDF7] truncate">{item.label}</div>
                       <div className="text-[11px] text-[#8B95A5] truncate">{item.detail}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-mono text-[10px] text-[#6C7685]">{item.group}</span>
-                    {active && <CornerDownLeft className="w-3 h-3 text-[#54E6CC]" />}
+                    {active && <CornerDownLeft className="w-3 h-3 text-[#7AA2F7]" />}
                   </div>
                 </button>
               );

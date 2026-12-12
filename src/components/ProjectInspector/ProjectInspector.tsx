@@ -33,23 +33,23 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       {/* Top Breadcrumb + Project Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#252B32] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1F2940] pb-5">
         <div className="space-y-2">
           <button
             type="button"
             onClick={() => selectProject(null)}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-[#98A2B3] hover:text-[#54E6CC] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-[#9AA7C7] hover:text-[#7AA2F7] transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to ~/onkar</span>
           </button>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#ECEFF4]">{project.name}</h1>
-            <span className="font-mono text-xs px-2 py-0.5 rounded border border-[#54E6CC]/40 bg-[#54E6CC]/10 text-[#54E6CC]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#E6EDF7]">{project.name}</h1>
+            <span className="font-mono text-xs px-2 py-0.5 rounded border border-[#7AA2F7]/40 bg-[#7AA2F7]/10 text-[#7AA2F7]">
               /projects/{project.slug}
             </span>
           </div>
-          <p className="font-mono text-xs sm:text-sm text-[#98A2B3]">{project.tagline}</p>
+          <p className="font-mono text-xs sm:text-sm text-[#9AA7C7]">{project.tagline}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -62,8 +62,8 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
               }}
               className={`font-mono text-xs px-3 py-1.5 rounded border transition cursor-pointer ${
                 p.slug === project.slug
-                  ? 'border-[#54E6CC] bg-[#54E6CC]/15 text-[#54E6CC]'
-                  : 'border-[#252B32] bg-[#12161B] text-[#98A2B3] hover:text-[#ECEFF4]'
+                  ? 'border-[#7AA2F7] bg-[#7AA2F7]/15 text-[#7AA2F7]'
+                  : 'border-[#1F2940] bg-[#101626] text-[#9AA7C7] hover:text-[#E6EDF7]'
               }`}
             >
               {p.slug}
@@ -73,7 +73,7 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
             href={project.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded border border-[#252B32] bg-[#12161B] text-[#ECEFF4] hover:border-[#54E6CC]/45 transition"
+            className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded border border-[#1F2940] bg-[#101626] text-[#E6EDF7] hover:border-[#7AA2F7]/45 transition"
           >
             <Github className="w-3.5 h-3.5" aria-hidden="true" />
             <span>GitHub</span>
@@ -81,7 +81,7 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
           <button
             type="button"
             onClick={() => setShowDockedTerminal((prev) => !prev)}
-            className="hidden xl:inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded border border-[#252B32] bg-[#12161B] text-[#98A2B3] hover:text-[#54E6CC] cursor-pointer"
+            className="hidden xl:inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded border border-[#1F2940] bg-[#101626] text-[#9AA7C7] hover:text-[#7AA2F7] cursor-pointer"
           >
             <TerminalIcon className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{showDockedTerminal ? 'Hide Shell' : 'Show Shell'}</span>
@@ -94,13 +94,13 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
         <div
           className={`${
             showDockedTerminal ? 'xl:col-span-7' : 'xl:col-span-12'
-          } rounded-lg border border-[#252B32] bg-[#12161B] overflow-hidden`}
+          } rounded-lg border border-[#1F2940] bg-[#101626] overflow-hidden`}
         >
           {/* Inspector Tabs */}
           <div
             role="tablist"
             aria-label="Project inspection tabs"
-            className="flex items-center gap-1 overflow-x-auto px-3 pt-3 border-b border-[#252B32] bg-[#0F1318]"
+            className="flex items-center gap-1 overflow-x-auto px-3 pt-3 border-b border-[#1F2940] bg-[#0F1318]"
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -113,8 +113,8 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-3 py-2 font-mono text-xs whitespace-nowrap rounded-t border-b-2 transition cursor-pointer ${
                     active
-                      ? 'border-[#54E6CC] text-[#54E6CC] bg-[#12161B]'
-                      : 'border-transparent text-[#8B95A5] hover:text-[#ECEFF4]'
+                      ? 'border-[#7AA2F7] text-[#7AA2F7] bg-[#101626]'
+                      : 'border-transparent text-[#8B95A5] hover:text-[#E6EDF7]'
                   }`}
                 >
                   {tab.label}
@@ -128,29 +128,29 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
             {activeTab === 'overview' && (
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
                     Problem Statement
                   </h2>
-                  <p className="text-sm text-[#D6DCE5] leading-relaxed">{project.problemStatement}</p>
+                  <p className="text-sm text-[#D5DEF0] leading-relaxed">{project.problemStatement}</p>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
                     Architecture Summary
                   </h2>
-                  <p className="text-sm text-[#B8C0CC] leading-relaxed">
+                  <p className="text-sm text-[#B4C0DB] leading-relaxed">
                     {project.architectureSummary}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
                     Main Engineering Contributions
                   </h2>
-                  <ul className="space-y-2 text-sm text-[#D6DCE5]">
+                  <ul className="space-y-2 text-sm text-[#D5DEF0]">
                     {project.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
-                        <span className="text-[#54E6CC] font-mono mt-0.5" aria-hidden="true">
+                        <span className="text-[#7AA2F7] font-mono mt-0.5" aria-hidden="true">
                           &gt;
                         </span>
                         <span>{item}</span>
@@ -160,14 +160,14 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC]">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7]">
                     Technology Stack
                   </h2>
                   <div className="flex flex-wrap gap-1.5">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="font-mono text-xs px-2.5 py-1 rounded border border-[#252B32] bg-[#0D1014] text-[#ECEFF4]"
+                        className="font-mono text-xs px-2.5 py-1 rounded border border-[#1F2940] bg-[#0B1020] text-[#E6EDF7]"
                       >
                         {tech}
                       </span>
@@ -180,14 +180,14 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
             {activeTab === 'architecture' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC] inline-flex items-center gap-1.5">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7] inline-flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Explanatory Architecture Flow</span>
                   </h2>
                   <button
                     type="button"
                     onClick={() => runCommand(`cat projects/${project.slug}/architecture.md`)}
-                    className="font-mono text-[11px] text-[#98A2B3] hover:text-[#54E6CC] cursor-pointer"
+                    className="font-mono text-[11px] text-[#9AA7C7] hover:text-[#7AA2F7] cursor-pointer"
                   >
                     cat architecture.md
                   </button>
@@ -203,7 +203,7 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
             {activeTab === 'decisions' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC] inline-flex items-center gap-1.5">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7] inline-flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Engineering Decisions & Trade-offs</span>
                   </h2>
@@ -213,34 +213,34 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                   {project.decisions.map((decision) => (
                     <div
                       key={decision.title}
-                      className="rounded-lg border border-[#252B32] bg-[#0E1217] p-4 space-y-2.5"
+                      className="rounded-lg border border-[#1F2940] bg-[#0C1222] p-4 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-[#ECEFF4]">{decision.title}</h3>
-                        <span className="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[#161C24] border border-[#252B32] text-[#54E6CC]">
+                        <h3 className="text-sm font-semibold text-[#E6EDF7]">{decision.title}</h3>
+                        <span className="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[#161C24] border border-[#1F2940] text-[#7AA2F7]">
                           {decision.status}
                         </span>
                       </div>
                       <dl className="grid grid-cols-1 gap-2 text-xs">
                         <div>
-                          <dt className="font-mono text-[#7F8A99]">Decision:</dt>
-                          <dd className="text-[#D6DCE5]">{decision.chosen}</dd>
+                          <dt className="font-mono text-[#7E8CAD]">Decision:</dt>
+                          <dd className="text-[#D5DEF0]">{decision.chosen}</dd>
                         </div>
                         <div>
-                          <dt className="font-mono text-[#7F8A99]">Alternatives Considered:</dt>
-                          <dd className="text-[#98A2B3]">{decision.alternatives}</dd>
+                          <dt className="font-mono text-[#7E8CAD]">Alternatives Considered:</dt>
+                          <dd className="text-[#9AA7C7]">{decision.alternatives}</dd>
                         </div>
                         <div>
-                          <dt className="font-mono text-[#7F8A99]">Trade-offs:</dt>
-                          <dd className="text-[#98A2B3]">{decision.tradeOffs}</dd>
+                          <dt className="font-mono text-[#7E8CAD]">Trade-offs:</dt>
+                          <dd className="text-[#9AA7C7]">{decision.tradeOffs}</dd>
                         </div>
                         <div>
-                          <dt className="font-mono text-[#7F8A99]">Failure Handling:</dt>
-                          <dd className="text-[#98A2B3]">{decision.failureHandling}</dd>
+                          <dt className="font-mono text-[#7E8CAD]">Failure Handling:</dt>
+                          <dd className="text-[#9AA7C7]">{decision.failureHandling}</dd>
                         </div>
                         <div>
-                          <dt className="font-mono text-[#7F8A99]">Potential Improvement:</dt>
-                          <dd className="text-[#98A2B3]">{decision.futureImprovement}</dd>
+                          <dt className="font-mono text-[#7E8CAD]">Potential Improvement:</dt>
+                          <dd className="text-[#9AA7C7]">{decision.futureImprovement}</dd>
                         </div>
                       </dl>
                     </div>
@@ -252,7 +252,7 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
             {activeTab === 'performance' && (
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#54E6CC] inline-flex items-center gap-1.5">
+                  <h2 className="font-mono text-xs uppercase tracking-wider text-[#7AA2F7] inline-flex items-center gap-1.5">
                     <Activity className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Project Metrics & Methodology</span>
                   </h2>
@@ -260,52 +260,52 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
                     {project.metrics.map((m) => (
                       <div
                         key={m.label}
-                        className="rounded border border-[#252B32] bg-[#0D1014] p-3.5 space-y-1.5"
+                        className="rounded border border-[#1F2940] bg-[#0B1020] p-3.5 space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs text-[#7F8A99]">{m.label}</span>
-                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#161C24] text-[#54E6CC]">
+                          <span className="font-mono text-xs text-[#7E8CAD]">{m.label}</span>
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#161C24] text-[#7AA2F7]">
                             {m.verified ? 'resume-reported' : 'static'}
                           </span>
                         </div>
-                        <div className="font-mono text-xl font-bold text-[#54E6CC]">{m.value}</div>
-                        <p className="text-xs text-[#98A2B3] leading-relaxed">{m.explanation}</p>
+                        <div className="font-mono text-xl font-bold text-[#7AA2F7]">{m.value}</div>
+                        <p className="text-xs text-[#9AA7C7] leading-relaxed">{m.explanation}</p>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* htop-inspired static metadata monitor */}
-                <div className="rounded-lg border border-[#252B32] bg-[#0B0D0F] p-4 font-mono text-xs space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252B32] pb-2">
-                    <span className="inline-flex items-center gap-1.5 text-[#54E6CC]">
+                <div className="rounded-lg border border-[#1F2940] bg-[#0A0E1A] p-4 font-mono text-xs space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2940] pb-2">
+                    <span className="inline-flex items-center gap-1.5 text-[#7AA2F7]">
                       <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>htop — Static Project Metadata</span>
                     </span>
-                    <span className="text-[10.5px] text-[#7F8A99]">
+                    <span className="text-[10.5px] text-[#7E8CAD]">
                       live telemetry unavailable (no fabricated CPU/RAM/uptime)
                     </span>
                   </div>
 
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <dt className="text-[#7F8A99] text-[11px]">RUNTIME</dt>
-                      <dd className="text-[#ECEFF4]">{project.systemMetadata.runtime}</dd>
+                      <dt className="text-[#7E8CAD] text-[11px]">RUNTIME</dt>
+                      <dd className="text-[#E6EDF7]">{project.systemMetadata.runtime}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#7F8A99] text-[11px]">PATTERN</dt>
-                      <dd className="text-[#ECEFF4]">{project.systemMetadata.architecturePattern}</dd>
+                      <dt className="text-[#7E8CAD] text-[11px]">PATTERN</dt>
+                      <dd className="text-[#E6EDF7]">{project.systemMetadata.architecturePattern}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#7F8A99] text-[11px]">VERIFICATION</dt>
-                      <dd className="text-[#ECEFF4]">{project.systemMetadata.testSuite}</dd>
+                      <dt className="text-[#7E8CAD] text-[11px]">VERIFICATION</dt>
+                      <dd className="text-[#E6EDF7]">{project.systemMetadata.testSuite}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#7F8A99] text-[11px]">CONTAINERIZATION</dt>
-                      <dd className="text-[#ECEFF4]">{project.systemMetadata.containerization}</dd>
+                      <dt className="text-[#7E8CAD] text-[11px]">CONTAINERIZATION</dt>
+                      <dd className="text-[#E6EDF7]">{project.systemMetadata.containerization}</dd>
                     </div>
                   </dl>
-                  <p className="text-[11px] text-[#6C7685] pt-1 border-t border-[#1A1F26]">
+                  <p className="text-[11px] text-[#6C7685] pt-1 border-t border-[#1A2338]">
                     {project.systemMetadata.dataSourceNote}
                   </p>
                 </div>
@@ -318,10 +318,10 @@ export const ProjectInspector: React.FC<{ slug: ProjectSlug }> = ({ slug }) => {
         {showDockedTerminal && (
           <div className="xl:col-span-5 space-y-3">
             <TerminalWindow variant="compact" />
-            <p className="font-mono text-[11px] text-[#7F8A99] px-1">
-              Try <span className="text-[#54E6CC]">cd ../openpulse</span>,{' '}
-              <span className="text-[#54E6CC]">cat architecture.md</span>, or{' '}
-              <span className="text-[#54E6CC]">cat decisions.md</span>.
+            <p className="font-mono text-[11px] text-[#7E8CAD] px-1">
+              Try <span className="text-[#7AA2F7]">cd ../openpulse</span>,{' '}
+              <span className="text-[#7AA2F7]">cat architecture.md</span>, or{' '}
+              <span className="text-[#7AA2F7]">cat decisions.md</span>.
             </p>
           </div>
         )}
