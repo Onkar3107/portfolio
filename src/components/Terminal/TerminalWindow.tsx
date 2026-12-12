@@ -16,8 +16,14 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
     terminalEntries,
     typingCommand,
     introTypingActive,
+    interfaceMode,
+    terminalOpen,
     terminalExpanded,
     terminalMinimized,
+    commandPaletteOpen,
+    fileExplorerOpen,
+    shortcutsHelpOpen,
+    resumeModalOpen,
     runCommand,
     clearTerminal,
     skipIntroTyping,
@@ -43,6 +49,78 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ variant = 'embed
       el.scrollTop = el.scrollHeight;
     }
   }, [terminalEntries, typingCommand, tabSuggestions]);
+
+  const anyModalOpen =
+    commandPaletteOpen || fileExplorerOpen || shortcutsHelpOpen || resumeModalOpen;
+
+  const isEditingOtherField = () => {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active) return false;
+    if (active === inputRef.current) return false;
+    const tag = active.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable;
+  };
+
+  // Focus terminal prompt automatically once the intro typing finishes (without scrolling the page)
+  useEffect(() => {
+    if (introTypingActive || typingCommand !== null) return;
+    if (!terminalOpen || terminalMinimized || anyModalOpen || interfaceMode === 'recruiter') return;
+    if (interfaceMode === 'terminal' && variant !== 'fullscreen') return;
+    if (isEditingOtherField()) return;
+
+    inputRef.current?.focus({ preventScroll: true });
+  }, [
+    anyModalOpen,
+    interfaceMode,
+    introTypingActive,
+    terminalMinimized,
+    terminalOpen,
+    typingCommand,
+    variant,
+  ]);
+
+  // Allow direct typing into the terminal when no other input/modal is focused
+  useEffect(() => {
+    if (!terminalOpen || terminalMinimized || anyModalOpen || interfaceMode === 'recruiter') {
+      return;
+    }
+    if (interfaceMode === 'terminal' && variant !== 'fullscreen') {
+      return;
+    }
+
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.key.length !== 1 || e.key === ' ') return;
+
+      const active = document.activeElement as HTMLElement | null;
+      if (active === inputRef.current) return;
+      if (active) {
+        const tag = active.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
+          return;
+        }
+      }
+
+      e.preventDefault();
+      if (introTypingActive) {
+        skipIntroTyping();
+      }
+      setTabSuggestions([]);
+      setInput((prev) => prev + e.key);
+      window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 0);
+    };
+
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [
+    anyModalOpen,
+    interfaceMode,
+    introTypingActive,
+    skipIntroTyping,
+    terminalMinimized,
+    terminalOpen,
+    variant,
+  ]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

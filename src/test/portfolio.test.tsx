@@ -92,6 +92,28 @@ describe('Portfolio UI & Terminal Synchronization', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/valid email address/i);
   });
 
+  it('allows direct typing into terminal when unfocused and isolates other input fields', async () => {
+    window.history.pushState({}, '', '/');
+    const user = userEvent.setup();
+    render(<App />);
+
+    const termInput = screen.getByLabelText('Terminal command input') as HTMLInputElement;
+    expect(termInput).toHaveFocus();
+
+    // Blur terminal so no field is focused, then type directly
+    termInput.blur();
+    await user.keyboard('ls');
+    expect(termInput.value).toBe('ls');
+    expect(termInput).toHaveFocus();
+
+    // Focus Contact Name input and type; terminal input must NOT change
+    const nameInput = screen.getByLabelText('Name') as HTMLInputElement;
+    await user.click(nameInput);
+    await user.type(nameInput, 'Onkar');
+    expect(nameInput.value).toBe('Onkar');
+    expect(termInput.value).toBe('ls');
+  });
+
   it('opens Command Palette and mobile navigation menu when toggled', async () => {
     window.history.pushState({}, '', '/');
     const user = userEvent.setup();
